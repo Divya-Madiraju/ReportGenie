@@ -2,12 +2,14 @@ import React, { useState } from 'react';
 import {
   Activity,
   BarChart3,
+  BellRing,
   BookOpen,
   BrainCircuit,
   Building2,
   CalendarClock,
   Database,
   FileBarChart2,
+  FileSearch,
   FileStack,
   FunctionSquare,
   Gauge,
@@ -24,15 +26,20 @@ import {
   MessageSquare,
   ShieldCheck,
   Sigma,
+  Sparkles,
   Store,
   Table2,
+  Terminal,
   Zap,
 } from 'lucide-react';
 import { useAuth } from './context/AuthContext';
+import { AIReportStudioPage } from './pages/AIReportStudioPage';
 import { AdvancedAnalyticsPage } from './pages/AdvancedAnalyticsPage';
 import { AiAnalyticsPage } from './pages/AiAnalyticsPage';
+import { AlertsPresencePage } from './pages/AlertsPresencePage';
 import { AutomationPage } from './pages/AutomationPage';
 import { CollaborationPage } from './pages/CollaborationPage';
+import { ComplianceAuditPage } from './pages/ComplianceAuditPage';
 import { DashboardHubPage } from './pages/DashboardHubPage';
 import { DataCatalogPage } from './pages/DataCatalogPage';
 import { DataSourcesPage } from './pages/DataSourcesPage';
@@ -46,6 +53,7 @@ import { LineageGraphPage } from './pages/LineageGraphPage';
 import { LoginPage } from './pages/LoginPage';
 import { MarketplacePage } from './pages/MarketplacePage';
 import { MonitoringPage } from './pages/MonitoringPage';
+import { NLSQLPage } from './pages/NLSQLPage';
 import { PerformanceLabPage } from './pages/PerformanceLabPage';
 import { PipelineDagPage } from './pages/PipelineDagPage';
 import { ReportBuilderPage } from './pages/ReportBuilderPage';
@@ -59,6 +67,8 @@ import { WarehousePage } from './pages/WarehousePage';
 const NAV = [
   { group: 'Analytics', items: [
     { id: 'dashboard', label: 'BI Dashboards', icon: LayoutDashboard },
+    { id: 'ai_studio', label: 'AI Report Studio', icon: Sparkles },
+    { id: 'nl_sql', label: 'NL-to-SQL Studio', icon: Terminal },
     { id: 'adv_analytics', label: 'Advanced Analytics', icon: Sigma },
     { id: 'ai', label: 'AI & Forecasting', icon: BrainCircuit },
   ]},
@@ -78,11 +88,13 @@ const NAV = [
     { id: 'formulas', label: 'Formula Editor', icon: FunctionSquare },
     { id: 'library', label: 'Reports & Templates', icon: FileStack },
     { id: 'collab', label: 'Collaboration', icon: MessageSquare },
+    { id: 'alerts_presence', label: 'Alerts & Presence', icon: BellRing },
     { id: 'schedules', label: 'Schedules & Delivery', icon: CalendarClock },
     { id: 'industry', label: 'Industry Packs (17)', icon: Building2 },
   ]},
   { group: 'Enterprise', items: [
     { id: 'tenants', label: 'Tenants & Backups', icon: Layers },
+    { id: 'compliance', label: 'Audit & Compliance', icon: FileSearch },
     { id: 'governance', label: 'Governance & RBAC', icon: ShieldCheck },
     { id: 'security_policies', label: 'RLS & Masking', icon: Lock },
     { id: 'jobs', label: 'Job Queue & Workers', icon: ListChecks },
@@ -106,6 +118,8 @@ export const App: React.FC = () => {
   const renderPage = () => {
     switch (page) {
       case 'dashboard': return <DashboardHubPage />;
+      case 'ai_studio': return <AIReportStudioPage />;
+      case 'nl_sql': return <NLSQLPage />;
       case 'adv_analytics': return <AdvancedAnalyticsPage />;
       case 'sources': return <DataSourcesPage />;
       case 'marketplace': return <MarketplacePage />;
@@ -120,10 +134,12 @@ export const App: React.FC = () => {
       case 'formulas': return <FormulaEditorPage />;
       case 'library': return <ReportLibraryPage />;
       case 'collab': return <CollaborationPage />;
+      case 'alerts_presence': return <AlertsPresencePage />;
       case 'schedules': return <SchedulingPage />;
       case 'ai': return <AiAnalyticsPage />;
       case 'industry': return <IndustryPacksPage />;
       case 'tenants': return <TenantAdminPage />;
+      case 'compliance': return <ComplianceAuditPage />;
       case 'governance': return <GovernancePage />;
       case 'security_policies': return <SecurityPoliciesPage />;
       case 'jobs': return <JobQueuePage />;
