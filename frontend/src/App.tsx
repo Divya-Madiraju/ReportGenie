@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { Component, Suspense, lazy, useState } from 'react';
 import {
   Activity,
   AlertOctagon,
@@ -55,64 +55,111 @@ import {
   Zap,
 } from 'lucide-react';
 import { useAuth } from './context/AuthContext';
-import { AIAgentsPage } from './pages/AIAgentsPage';
-import { AIOpsCenterPage } from './pages/AIOpsCenterPage';
-import { AIReportStudioPage } from './pages/AIReportStudioPage';
-import { AIWorkflowsPage } from './pages/AIWorkflowsPage';
-import { AdvancedAnalyticsPage } from './pages/AdvancedAnalyticsPage';
-import { AiAnalyticsPage } from './pages/AiAnalyticsPage';
-import { AlertsPresencePage } from './pages/AlertsPresencePage';
-import { AutomationPage } from './pages/AutomationPage';
-import { CollaborationPage } from './pages/CollaborationPage';
-import { CommandCenterPage } from './pages/CommandCenterPage';
-import { ComplianceAuditPage } from './pages/ComplianceAuditPage';
-import { CopilotPage } from './pages/CopilotPage';
-import { DQObservatoryPage } from './pages/DQObservatoryPage';
-import { DashboardHubPage } from './pages/DashboardHubPage';
-import { DataCatalogPage } from './pages/DataCatalogPage';
-import { DataContractsPage } from './pages/DataContractsPage';
-import { DataMarketplacePage } from './pages/DataMarketplacePage';
-import { DataSourcesPage } from './pages/DataSourcesPage';
-import { DatasetsQualityPage } from './pages/DatasetsQualityPage';
-import { DeveloperIntegrationsPage } from './pages/DeveloperIntegrationsPage';
-import { DigitalTwinPage } from './pages/DigitalTwinPage';
-import { FinancialPage } from './pages/FinancialPage';
-import { FormulaEditorPage } from './pages/FormulaEditorPage';
-import { GovernancePage } from './pages/GovernancePage';
-import { GraphAnalyticsPage } from './pages/GraphAnalyticsPage';
-import { IAMTokensPage } from './pages/IAMTokensPage';
-import { IncidentsPage } from './pages/IncidentsPage';
-import { IndustryPacksPage } from './pages/IndustryPacksPage';
-import { IngestionEtlPage } from './pages/IngestionEtlPage';
-import { JobQueuePage } from './pages/JobQueuePage';
-import { KnowledgeHubPage } from './pages/KnowledgeHubPage';
-import { LakehousePage } from './pages/LakehousePage';
-import { LineageGraphPage } from './pages/LineageGraphPage';
 import { LoginPage } from './pages/LoginPage';
-import { MarketplacePage } from './pages/MarketplacePage';
-import { ModelGovernancePage } from './pages/ModelGovernancePage';
-import { MonitoringPage } from './pages/MonitoringPage';
-import { MultimodalDocsPage } from './pages/MultimodalDocsPage';
-import { NLSQLPage } from './pages/NLSQLPage';
-import { OrgIntelligencePage } from './pages/OrgIntelligencePage';
-import { PerformanceLabPage } from './pages/PerformanceLabPage';
-import { PipelineDagPage } from './pages/PipelineDagPage';
-import { PrescriptiveAnalyticsPage } from './pages/PrescriptiveAnalyticsPage';
-import { PrivacyCenterPage } from './pages/PrivacyCenterPage';
-import { ProcessMiningPage } from './pages/ProcessMiningPage';
-import { RemediationPage } from './pages/RemediationPage';
-import { ReportBuilderPage } from './pages/ReportBuilderPage';
-import { ReportLibraryPage } from './pages/ReportLibraryPage';
-import { ResearchStudioPage } from './pages/ResearchStudioPage';
-import { ResiliencePage } from './pages/ResiliencePage';
-import { SchedulingPage } from './pages/SchedulingPage';
-import { SecurityPoliciesPage } from './pages/SecurityPoliciesPage';
-import { SemanticMetricsPage } from './pages/SemanticMetricsPage';
-import { StreamingPage } from './pages/StreamingPage';
-import { TenantAdminPage } from './pages/TenantAdminPage';
-import { VisualJoinPage } from './pages/VisualJoinPage';
-import { WarehousePage } from './pages/WarehousePage';
-import { ZeroTrustPage } from './pages/ZeroTrustPage';
+
+class PageErrorBoundary extends Component<
+  { resetKey: string; children: React.ReactNode },
+  { hasError: boolean; message: string }
+> {
+  state = { hasError: false, message: '' };
+
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, message: error?.message || 'Failed to load workspace.' };
+  }
+
+  componentDidUpdate(prevProps: { resetKey: string }) {
+    if (prevProps.resetKey !== this.props.resetKey && this.state.hasError) {
+      this.setState({ hasError: false, message: '' });
+    }
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="panel p-6 text-xs space-y-2 border-rose-200 bg-rose-50 text-rose-900">
+          <div className="font-semibold">Unable to load this workspace</div>
+          <div>{this.state.message}</div>
+          <button
+            onClick={() => this.setState({ hasError: false, message: '' })}
+            className="px-3 py-1 bg-rose-700 text-white rounded"
+          >
+            Retry
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+const lazyNamed = <T extends Record<string, any>>(
+  loader: () => Promise<T>,
+  exportName: keyof T,
+) =>
+  lazy(async () => {
+    const mod = await loader();
+    return { default: mod[exportName] as React.ComponentType<any> };
+  });
+
+const PAGES: Record<string, React.LazyExoticComponent<React.ComponentType<any>>> = {
+  command_center: lazyNamed(() => import('./pages/CommandCenterPage'), 'CommandCenterPage'),
+  ai_ops: lazyNamed(() => import('./pages/AIOpsCenterPage'), 'AIOpsCenterPage'),
+  dashboard: lazyNamed(() => import('./pages/DashboardHubPage'), 'DashboardHubPage'),
+  copilot: lazyNamed(() => import('./pages/CopilotPage'), 'CopilotPage'),
+  research: lazyNamed(() => import('./pages/ResearchStudioPage'), 'ResearchStudioPage'),
+  knowledge: lazyNamed(() => import('./pages/KnowledgeHubPage'), 'KnowledgeHubPage'),
+  multimodal: lazyNamed(() => import('./pages/MultimodalDocsPage'), 'MultimodalDocsPage'),
+  prescriptive: lazyNamed(() => import('./pages/PrescriptiveAnalyticsPage'), 'PrescriptiveAnalyticsPage'),
+  digital_twin: lazyNamed(() => import('./pages/DigitalTwinPage'), 'DigitalTwinPage'),
+  ai_studio: lazyNamed(() => import('./pages/AIReportStudioPage'), 'AIReportStudioPage'),
+  ai_agents: lazyNamed(() => import('./pages/AIAgentsPage'), 'AIAgentsPage'),
+  nl_sql: lazyNamed(() => import('./pages/NLSQLPage'), 'NLSQLPage'),
+  financial: lazyNamed(() => import('./pages/FinancialPage'), 'FinancialPage'),
+  semantic: lazyNamed(() => import('./pages/SemanticMetricsPage'), 'SemanticMetricsPage'),
+  adv_analytics: lazyNamed(() => import('./pages/AdvancedAnalyticsPage'), 'AdvancedAnalyticsPage'),
+  sources: lazyNamed(() => import('./pages/DataSourcesPage'), 'DataSourcesPage'),
+  marketplace: lazyNamed(() => import('./pages/MarketplacePage'), 'MarketplacePage'),
+  data_marketplace: lazyNamed(() => import('./pages/DataMarketplacePage'), 'DataMarketplacePage'),
+  lakehouse: lazyNamed(() => import('./pages/LakehousePage'), 'LakehousePage'),
+  streaming: lazyNamed(() => import('./pages/StreamingPage'), 'StreamingPage'),
+  joins: lazyNamed(() => import('./pages/VisualJoinPage'), 'VisualJoinPage'),
+  etl: lazyNamed(() => import('./pages/IngestionEtlPage'), 'IngestionEtlPage'),
+  pipelines: lazyNamed(() => import('./pages/PipelineDagPage'), 'PipelineDagPage'),
+  warehouse: lazyNamed(() => import('./pages/WarehousePage'), 'WarehousePage'),
+  catalog: lazyNamed(() => import('./pages/DataCatalogPage'), 'DataCatalogPage'),
+  lineage: lazyNamed(() => import('./pages/LineageGraphPage'), 'LineageGraphPage'),
+  graph: lazyNamed(() => import('./pages/GraphAnalyticsPage'), 'GraphAnalyticsPage'),
+  datasets: lazyNamed(() => import('./pages/DatasetsQualityPage'), 'DatasetsQualityPage'),
+  data_contracts: lazyNamed(() => import('./pages/DataContractsPage'), 'DataContractsPage'),
+  dq_observatory: lazyNamed(() => import('./pages/DQObservatoryPage'), 'DQObservatoryPage'),
+  process_mining: lazyNamed(() => import('./pages/ProcessMiningPage'), 'ProcessMiningPage'),
+  remediation: lazyNamed(() => import('./pages/RemediationPage'), 'RemediationPage'),
+  builder: lazyNamed(() => import('./pages/ReportBuilderPage'), 'ReportBuilderPage'),
+  formulas: lazyNamed(() => import('./pages/FormulaEditorPage'), 'FormulaEditorPage'),
+  library: lazyNamed(() => import('./pages/ReportLibraryPage'), 'ReportLibraryPage'),
+  collab: lazyNamed(() => import('./pages/CollaborationPage'), 'CollaborationPage'),
+  alerts_presence: lazyNamed(() => import('./pages/AlertsPresencePage'), 'AlertsPresencePage'),
+  schedules: lazyNamed(() => import('./pages/SchedulingPage'), 'SchedulingPage'),
+  ai: lazyNamed(() => import('./pages/AiAnalyticsPage'), 'AiAnalyticsPage'),
+  industry: lazyNamed(() => import('./pages/IndustryPacksPage'), 'IndustryPacksPage'),
+  tenants: lazyNamed(() => import('./pages/TenantAdminPage'), 'TenantAdminPage'),
+  org_intel: lazyNamed(() => import('./pages/OrgIntelligencePage'), 'OrgIntelligencePage'),
+  zerotrust: lazyNamed(() => import('./pages/ZeroTrustPage'), 'ZeroTrustPage'),
+  privacy: lazyNamed(() => import('./pages/PrivacyCenterPage'), 'PrivacyCenterPage'),
+  model_gov: lazyNamed(() => import('./pages/ModelGovernancePage'), 'ModelGovernancePage'),
+  resilience: lazyNamed(() => import('./pages/ResiliencePage'), 'ResiliencePage'),
+  developer: lazyNamed(() => import('./pages/DeveloperIntegrationsPage'), 'DeveloperIntegrationsPage'),
+  ai_workflows: lazyNamed(() => import('./pages/AIWorkflowsPage'), 'AIWorkflowsPage'),
+  iam: lazyNamed(() => import('./pages/IAMTokensPage'), 'IAMTokensPage'),
+  incidents: lazyNamed(() => import('./pages/IncidentsPage'), 'IncidentsPage'),
+  compliance: lazyNamed(() => import('./pages/ComplianceAuditPage'), 'ComplianceAuditPage'),
+  governance: lazyNamed(() => import('./pages/GovernancePage'), 'GovernancePage'),
+  security_policies: lazyNamed(() => import('./pages/SecurityPoliciesPage'), 'SecurityPoliciesPage'),
+  jobs: lazyNamed(() => import('./pages/JobQueuePage'), 'JobQueuePage'),
+  automation: lazyNamed(() => import('./pages/AutomationPage'), 'AutomationPage'),
+  perf: lazyNamed(() => import('./pages/PerformanceLabPage'), 'PerformanceLabPage'),
+  monitoring: lazyNamed(() => import('./pages/MonitoringPage'), 'MonitoringPage'),
+};
 
 const NAV = [
   { group: 'Analytics', items: [
@@ -193,68 +240,7 @@ export const App: React.FC = () => {
     return <LoginPage />;
   }
 
-  const renderPage = () => {
-    switch (page) {
-      case 'command_center': return <CommandCenterPage />;
-      case 'ai_ops': return <AIOpsCenterPage />;
-      case 'research': return <ResearchStudioPage />;
-      case 'knowledge': return <KnowledgeHubPage />;
-      case 'multimodal': return <MultimodalDocsPage />;
-      case 'prescriptive': return <PrescriptiveAnalyticsPage />;
-      case 'digital_twin': return <DigitalTwinPage />;
-      case 'data_marketplace': return <DataMarketplacePage />;
-      case 'org_intel': return <OrgIntelligencePage />;
-      case 'zerotrust': return <ZeroTrustPage />;
-      case 'ai_workflows': return <AIWorkflowsPage />;
-      case 'dashboard': return <DashboardHubPage />;
-      case 'copilot': return <CopilotPage />;
-      case 'ai_studio': return <AIReportStudioPage />;
-      case 'ai_agents': return <AIAgentsPage />;
-      case 'nl_sql': return <NLSQLPage />;
-      case 'financial': return <FinancialPage />;
-      case 'semantic': return <SemanticMetricsPage />;
-      case 'adv_analytics': return <AdvancedAnalyticsPage />;
-      case 'sources': return <DataSourcesPage />;
-      case 'marketplace': return <MarketplacePage />;
-      case 'lakehouse': return <LakehousePage />;
-      case 'streaming': return <StreamingPage />;
-      case 'joins': return <VisualJoinPage />;
-      case 'etl': return <IngestionEtlPage />;
-      case 'pipelines': return <PipelineDagPage />;
-      case 'warehouse': return <WarehousePage />;
-      case 'catalog': return <DataCatalogPage />;
-      case 'lineage': return <LineageGraphPage />;
-      case 'graph': return <GraphAnalyticsPage />;
-      case 'datasets': return <DatasetsQualityPage />;
-      case 'data_contracts': return <DataContractsPage />;
-      case 'dq_observatory': return <DQObservatoryPage />;
-      case 'process_mining': return <ProcessMiningPage />;
-      case 'privacy': return <PrivacyCenterPage />;
-      case 'model_gov': return <ModelGovernancePage />;
-      case 'resilience': return <ResiliencePage />;
-      case 'developer': return <DeveloperIntegrationsPage />;
-      case 'remediation': return <RemediationPage />;
-      case 'builder': return <ReportBuilderPage />;
-      case 'formulas': return <FormulaEditorPage />;
-      case 'library': return <ReportLibraryPage />;
-      case 'collab': return <CollaborationPage />;
-      case 'alerts_presence': return <AlertsPresencePage />;
-      case 'schedules': return <SchedulingPage />;
-      case 'ai': return <AiAnalyticsPage />;
-      case 'industry': return <IndustryPacksPage />;
-      case 'tenants': return <TenantAdminPage />;
-      case 'iam': return <IAMTokensPage />;
-      case 'incidents': return <IncidentsPage />;
-      case 'compliance': return <ComplianceAuditPage />;
-      case 'governance': return <GovernancePage />;
-      case 'security_policies': return <SecurityPoliciesPage />;
-      case 'jobs': return <JobQueuePage />;
-      case 'automation': return <AutomationPage />;
-      case 'perf': return <PerformanceLabPage />;
-      case 'monitoring': return <MonitoringPage />;
-      default: return <DashboardHubPage />;
-    }
-  };
+  const ActivePage = PAGES[page] || PAGES.dashboard;
 
   return (
     <div className="min-h-screen flex bg-slate-50">
@@ -306,7 +292,13 @@ export const App: React.FC = () => {
         </div>
       </aside>
 
-      <main className="flex-1 min-w-0 p-6 overflow-x-hidden">{renderPage()}</main>
+      <main className="flex-1 min-w-0 p-6 overflow-x-hidden">
+        <PageErrorBoundary resetKey={page}>
+          <Suspense fallback={<div className="py-12 text-center text-xs text-slate-500">Loading workspace...</div>}>
+            <ActivePage />
+          </Suspense>
+        </PageErrorBoundary>
+      </main>
     </div>
   );
 };
