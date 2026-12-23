@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>{{ report_name }} — ReportGenie</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #0f172a; margin: 0; padding: 32px; background: #f8fafc; }
+    .container { max-width: 1120px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; padding: 32px; }
+    h1 { font-size: 24px; margin: 0 0 6px 0; color: #0f172a; }
+    .meta { color: #64748b; font-size: 13px; margin-bottom: 24px; }
+    .summary { background: #f1f5f9; border-left: 4px solid #2563eb; padding: 14px 18px; margin-bottom: 24px; font-size: 14px; line-height: 1.5; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 24px; }
+    .kpi-card { border: 1px solid #e2e8f0; padding: 14px; background: #ffffff; }
+    .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: #64748b; margin-bottom: 6px; }
+    .kpi-value { font-size: 22px; font-weight: 700; color: #0f172a; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { background: #1e293b; color: #ffffff; text-align: left; padding: 9px 10px; font-weight: 600; }
+    td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; }
+    tr:nth-child(even) td { background: #f8fafc; }
+    .footer { margin-top: 24px; font-size: 12px; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>{{ report_name }}</h1>
+    <div class="meta">{{ description }} &middot; Generated {{ generated_at }} &middot; {{ total_rows }} total rows</div>
+    {% if summary %}
+    <div class="summary"><strong>Executive Summary:</strong> {{ summary }}</div>
+    {% endif %}
+    {% if kpis %}
+    <div class="kpi-grid">
+      {% for k in kpis %}
+      <div class="kpi-card">
+        <div class="kpi-label">{{ k.label }}</div>
+        <div class="kpi-value">{{ k.value }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    <table>
+      <thead>
+        <tr>{% for col in columns %}<th>{{ col }}</th>{% endfor %}</tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>{% for col in columns %}<td>{{ row.get(col, '') }}</td>{% endfor %}</tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div class="footer">ReportGenie Enterprise Automated Reporting Platform &middot; Showing {{ rows|length }} of {{ total_rows }} rows.</div>
+  </div>
+</body>
+</html>
