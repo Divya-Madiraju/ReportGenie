@@ -240,6 +240,7 @@ const NAV = [
 export const App: React.FC = () => {
   const { user, loading, logout } = useAuth();
   const [page, setPage] = useState('dashboard');
+  const [navSearch, setNavSearch] = useState('');
 
   if (loading) {
     return <div className="min-h-screen flex items-center justify-center text-sm text-slate-500">Loading ReportGenie workspace...</div>;
@@ -263,14 +264,31 @@ export const App: React.FC = () => {
           </div>
         </div>
 
-        <nav className="flex-1 overflow-y-auto py-3 px-2 space-y-4">
-          {NAV.map((sec) => (
+        <div className="px-2.5 pt-2.5 pb-1">
+          <input
+            type="search"
+            value={navSearch}
+            onChange={(e) => setNavSearch(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Escape') setNavSearch(''); }}
+            placeholder="Filter 62 workspaces..."
+            aria-label="Filter workspaces"
+            className="w-full px-2.5 py-1.5 text-xs rounded bg-slate-800 border border-slate-700 text-slate-100 placeholder-slate-400 focus:outline-none focus:border-blue-500"
+          />
+        </div>
+
+        <nav className="flex-1 overflow-y-auto py-2 px-2 space-y-4">
+          {NAV.map((sec) => {
+            const q = navSearch.trim().toLowerCase();
+            const items = q ? sec.items.filter((it) => it.label.toLowerCase().includes(q) || sec.group.toLowerCase().includes(q)) : sec.items;
+            if (!items.length) return null;
+            return (
             <div key={sec.group}>
-              <div className="px-2.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
-                {sec.group}
+              <div className="px-2.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1 flex items-center justify-between">
+                <span>{sec.group}</span>
+                <span className="text-[9px] text-slate-600">{items.length}</span>
               </div>
               <div className="space-y-0.5">
-                {sec.items.map((item) => {
+                {items.map((item) => {
                   const Icon = item.icon;
                   const active = page === item.id;
                   return (
@@ -288,7 +306,8 @@ export const App: React.FC = () => {
                 })}
               </div>
             </div>
-          ))}
+            );
+          })}
         </nav>
 
         <div className="p-3 border-t border-slate-800">
