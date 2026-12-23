@@ -14,6 +14,7 @@ from app.connectors.enterprise_connectors import (
     SQLDatabaseConnector,
     WebhookConnector,
 )
+from app.connectors.mssql_connector import MSSQLConnector
 from app.connectors.file_connectors import (
     CSVConnector,
     ExcelConnector,
@@ -52,6 +53,7 @@ for _cls in (
     SQLiteConnector,
     SQLDatabaseConnector,
     MySQLConnector,
+    MSSQLConnector,
     MongoDBConnector,
     RestAPIConnector,
     WebhookConnector,
