@@ -88,6 +88,18 @@ from app.models.v3_enterprise import (
     TenantQuota,
     TenantSubscription,
 )
+from app.models.v4_enterprise import (
+    AIReportDraft,
+    AnomalyAlertEvent,
+    AnomalyAlertRule,
+    ComplianceExportLog,
+    DashboardSnapshot,
+    DashboardVersion,
+    DataAccessEvent,
+    NLSQLQueryHistory,
+    UserPresenceSession,
+    WorkspaceConfig,
+)
 
 __all__ = [
     "Organization",
@@ -166,4 +178,14 @@ __all__ = [
     "BackupRecord",
     "ReportDraftLock",
     "CollaborationActivity",
+    "AIReportDraft",
+    "NLSQLQueryHistory",
+    "DashboardVersion",
+    "DashboardSnapshot",
+    "UserPresenceSession",
+    "AnomalyAlertRule",
+    "AnomalyAlertEvent",
+    "DataAccessEvent",
+    "ComplianceExportLog",
+    "WorkspaceConfig",
 ]
