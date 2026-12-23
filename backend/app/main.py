@@ -59,6 +59,7 @@ from app.api.v1 import (
     pipelines,
     predictive_v5,
     presence_v4,
+    privacy_v8,
     process_mining_v8,
     quality,
     remediation_v5,
@@ -192,6 +193,7 @@ def create_app() -> FastAPI:
         contracts_v8.router,
         dq_observatory_v8.router,
         process_mining_v8.router,
+        privacy_v8.router,
     ):
         application.include_router(router, prefix=prefix)
 
