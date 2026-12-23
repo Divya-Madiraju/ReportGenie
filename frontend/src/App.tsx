@@ -4,6 +4,7 @@ import {
   BarChart3,
   BellRing,
   BookOpen,
+  Bot,
   BrainCircuit,
   Building2,
   CalendarClock,
@@ -18,21 +19,25 @@ import {
   GitFork,
   GitMerge,
   HardDrive,
+  KeyRound,
   Layers,
   LayoutDashboard,
   ListChecks,
   Lock,
   LogOut,
   MessageSquare,
+  Radio,
   ShieldCheck,
   Sigma,
   Sparkles,
   Store,
   Table2,
   Terminal,
+  Wrench,
   Zap,
 } from 'lucide-react';
 import { useAuth } from './context/AuthContext';
+import { AIAgentsPage } from './pages/AIAgentsPage';
 import { AIReportStudioPage } from './pages/AIReportStudioPage';
 import { AdvancedAnalyticsPage } from './pages/AdvancedAnalyticsPage';
 import { AiAnalyticsPage } from './pages/AiAnalyticsPage';
@@ -46,6 +51,7 @@ import { DataSourcesPage } from './pages/DataSourcesPage';
 import { DatasetsQualityPage } from './pages/DatasetsQualityPage';
 import { FormulaEditorPage } from './pages/FormulaEditorPage';
 import { GovernancePage } from './pages/GovernancePage';
+import { IAMTokensPage } from './pages/IAMTokensPage';
 import { IndustryPacksPage } from './pages/IndustryPacksPage';
 import { IngestionEtlPage } from './pages/IngestionEtlPage';
 import { JobQueuePage } from './pages/JobQueuePage';
@@ -56,10 +62,13 @@ import { MonitoringPage } from './pages/MonitoringPage';
 import { NLSQLPage } from './pages/NLSQLPage';
 import { PerformanceLabPage } from './pages/PerformanceLabPage';
 import { PipelineDagPage } from './pages/PipelineDagPage';
+import { RemediationPage } from './pages/RemediationPage';
 import { ReportBuilderPage } from './pages/ReportBuilderPage';
 import { ReportLibraryPage } from './pages/ReportLibraryPage';
 import { SchedulingPage } from './pages/SchedulingPage';
 import { SecurityPoliciesPage } from './pages/SecurityPoliciesPage';
+import { SemanticMetricsPage } from './pages/SemanticMetricsPage';
+import { StreamingPage } from './pages/StreamingPage';
 import { TenantAdminPage } from './pages/TenantAdminPage';
 import { VisualJoinPage } from './pages/VisualJoinPage';
 import { WarehousePage } from './pages/WarehousePage';
@@ -68,13 +77,16 @@ const NAV = [
   { group: 'Analytics', items: [
     { id: 'dashboard', label: 'BI Dashboards', icon: LayoutDashboard },
     { id: 'ai_studio', label: 'AI Report Studio', icon: Sparkles },
+    { id: 'ai_agents', label: 'AI Agent Studio', icon: Bot },
     { id: 'nl_sql', label: 'NL-to-SQL Studio', icon: Terminal },
+    { id: 'semantic', label: 'Semantic Metrics', icon: Layers },
     { id: 'adv_analytics', label: 'Advanced Analytics', icon: Sigma },
     { id: 'ai', label: 'AI & Forecasting', icon: BrainCircuit },
   ]},
   { group: 'Data Platform', items: [
     { id: 'sources', label: 'Data Sources', icon: Database },
     { id: 'marketplace', label: 'Marketplace', icon: Store },
+    { id: 'streaming', label: 'Streaming Analytics', icon: Radio },
     { id: 'joins', label: 'Visual Joins', icon: GitCompareArrows },
     { id: 'etl', label: 'Ingestion & ETL', icon: GitBranch },
     { id: 'pipelines', label: 'DAG Orchestrator', icon: GitMerge },
@@ -82,6 +94,7 @@ const NAV = [
     { id: 'catalog', label: 'Data Catalog', icon: BookOpen },
     { id: 'lineage', label: 'Lineage & Impact', icon: GitFork },
     { id: 'datasets', label: 'Datasets & Quality', icon: Table2 },
+    { id: 'remediation', label: 'DQ Remediation', icon: Wrench },
   ]},
   { group: 'Reporting', items: [
     { id: 'builder', label: 'Report Builder', icon: FileBarChart2 },
@@ -94,6 +107,7 @@ const NAV = [
   ]},
   { group: 'Enterprise', items: [
     { id: 'tenants', label: 'Tenants & Backups', icon: Layers },
+    { id: 'iam', label: 'IAM & API Tokens', icon: KeyRound },
     { id: 'compliance', label: 'Audit & Compliance', icon: FileSearch },
     { id: 'governance', label: 'Governance & RBAC', icon: ShieldCheck },
     { id: 'security_policies', label: 'RLS & Masking', icon: Lock },
@@ -119,10 +133,13 @@ export const App: React.FC = () => {
     switch (page) {
       case 'dashboard': return <DashboardHubPage />;
       case 'ai_studio': return <AIReportStudioPage />;
+      case 'ai_agents': return <AIAgentsPage />;
       case 'nl_sql': return <NLSQLPage />;
+      case 'semantic': return <SemanticMetricsPage />;
       case 'adv_analytics': return <AdvancedAnalyticsPage />;
       case 'sources': return <DataSourcesPage />;
       case 'marketplace': return <MarketplacePage />;
+      case 'streaming': return <StreamingPage />;
       case 'joins': return <VisualJoinPage />;
       case 'etl': return <IngestionEtlPage />;
       case 'pipelines': return <PipelineDagPage />;
@@ -130,6 +147,7 @@ export const App: React.FC = () => {
       case 'catalog': return <DataCatalogPage />;
       case 'lineage': return <LineageGraphPage />;
       case 'datasets': return <DatasetsQualityPage />;
+      case 'remediation': return <RemediationPage />;
       case 'builder': return <ReportBuilderPage />;
       case 'formulas': return <FormulaEditorPage />;
       case 'library': return <ReportLibraryPage />;
@@ -139,6 +157,7 @@ export const App: React.FC = () => {
       case 'ai': return <AiAnalyticsPage />;
       case 'industry': return <IndustryPacksPage />;
       case 'tenants': return <TenantAdminPage />;
+      case 'iam': return <IAMTokensPage />;
       case 'compliance': return <ComplianceAuditPage />;
       case 'governance': return <GovernancePage />;
       case 'security_policies': return <SecurityPoliciesPage />;
