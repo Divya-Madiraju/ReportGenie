@@ -34,6 +34,7 @@ from app.api.v1 import (
     documents_v6,
     dq_observatory_v8,
     etl,
+    experiments_v9,
     federated_v6,
     financial_v6,
     forecasting_v9,
@@ -202,6 +203,7 @@ def create_app() -> FastAPI:
         resilience_v8.router,
         developer_v8.router,
         forecasting_v9.router,
+        experiments_v9.router,
     ):
         application.include_router(router, prefix=prefix)
 
