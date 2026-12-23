@@ -5,17 +5,19 @@ from __future__ import annotations
 from datetime import datetime
 from typing import List, Optional
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, Field
+
+_EMAIL_PATTERN = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
 
 
 class LoginRequest(BaseModel):
-    email: EmailStr
+    email: str = Field(pattern=_EMAIL_PATTERN)
     password: str = Field(min_length=1)
     totp_code: Optional[str] = None
 
 
 class RegisterRequest(BaseModel):
-    email: EmailStr
+    email: str = Field(pattern=_EMAIL_PATTERN)
     full_name: str = Field(min_length=2, max_length=200)
     password: str = Field(min_length=8, max_length=128)
     organization_name: str = Field(min_length=2, max_length=200)
@@ -34,7 +36,7 @@ class RefreshRequest(BaseModel):
 
 
 class UserCreate(BaseModel):
-    email: EmailStr
+    email: str = Field(pattern=_EMAIL_PATTERN)
     full_name: str = Field(min_length=2, max_length=200)
     password: str = Field(min_length=8, max_length=128)
     role: str = "viewer"
