@@ -36,6 +36,7 @@ from app.api.v1 import (
     etl,
     federated_v6,
     financial_v6,
+    forecasting_v9,
     formulas,
     governance,
     graph_v6,
@@ -200,6 +201,7 @@ def create_app() -> FastAPI:
         model_governance_v8.router,
         resilience_v8.router,
         developer_v8.router,
+        forecasting_v9.router,
     ):
         application.include_router(router, prefix=prefix)
 

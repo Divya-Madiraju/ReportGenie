@@ -150,6 +150,14 @@ from app.models.v8_enterprise import (
     WebhookDeliveryLog,
     WebhookEndpoint,
 )
+from app.models.v9_enterprise import (
+    BusinessExperiment,
+    DecisionScenario,
+    ForecastBacktestRun,
+    IntelligentAlert,
+    KPITarget,
+    OptimizationRun,
+)
 
 __all__ = [
     "Organization",
@@ -280,4 +288,10 @@ __all__ = [
     "DeveloperIntegration",
     "WebhookEndpoint",
     "WebhookDeliveryLog",
+    "ForecastBacktestRun",
+    "BusinessExperiment",
+    "DecisionScenario",
+    "OptimizationRun",
+    "KPITarget",
+    "IntelligentAlert",
 ]
