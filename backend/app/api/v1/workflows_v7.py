@@ -147,3 +147,34 @@ def execute_blueprint(
     ))
     db.commit()
     return {"id": bp.id, "run_count": bp.run_count, "last_status": bp.last_status, "steps_executed": len(bp.steps_json or [])}
+
+
+@router.post("/blueprints/{bp_id}/toggle")
+def toggle_blueprint(
+    bp_id: int,
+    current_user: User = Depends(require_permission("automation:write")),
+    db: Session = Depends(get_db),
+):
+    bp = db.query(AIWorkflowBlueprint).filter(AIWorkflowBlueprint.id == bp_id, AIWorkflowBlueprint.org_id == current_user.org_id).first()
+    if not bp:
+        raise HTTPException(status_code=404, detail="Workflow blueprint not found.")
+    if bp.status == "active":
+        bp.status = "paused"
+    elif bp.status == "paused":
+        bp.status = "active"
+    else:
+        raise HTTPException(status_code=400, detail="Only active or paused workflows can be toggled.")
+    db.commit()
+    return {"id": bp.id, "status": bp.status}
+
+
+@router.get("/stats")
+def workflow_stats(
+    current_user: User = Depends(require_permission("automation:read")),
+    db: Session = Depends(get_db),
+):
+    rows = db.query(AIWorkflowBlueprint).filter(AIWorkflowBlueprint.org_id == current_user.org_id).all()
+    by_status = {}
+    for b in rows:
+        by_status[b.status] = by_status.get(b.status, 0) + 1
+    return {"total_blueprints": len(rows), "total_runs": sum(b.run_count for b in rows), "by_status": by_status}
