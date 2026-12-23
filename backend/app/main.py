@@ -14,6 +14,7 @@ from app.api.v1 import (
     ai_ops_v7,
     ai_studio,
     ai_v2,
+    alerts_v9,
     alerts_v4,
     auth,
     automation,
@@ -49,6 +50,7 @@ from app.api.v1 import (
     jobs,
     joins,
     knowledge_v7,
+    kpi_intel_v9,
     lakehouse_v6,
     lineage_v3,
     marketplace,
@@ -208,6 +210,8 @@ def create_app() -> FastAPI:
         experiments_v9.router,
         decisions_v9.router,
         optimization_v9.router,
+        kpi_intel_v9.router,
+        alerts_v9.router,
     ):
         application.include_router(router, prefix=prefix)
 
