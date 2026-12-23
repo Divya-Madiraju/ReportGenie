@@ -19,6 +19,7 @@ from app.api.v1 import (
     auth,
     automation,
     catalog,
+    cockpit_v9,
     causal_v7,
     collaboration,
     command_center_v6,
@@ -212,6 +213,7 @@ def create_app() -> FastAPI:
         optimization_v9.router,
         kpi_intel_v9.router,
         alerts_v9.router,
+        cockpit_v9.router,
     ):
         application.include_router(router, prefix=prefix)
 
