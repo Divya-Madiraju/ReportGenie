@@ -50,13 +50,35 @@ def _serialize_ds(ds: Dataset) -> Dict[str, Any]:
 @router.get("")
 def list_datasets(
     category: Optional[str] = None,
+    q: Optional[str] = None,
+    limit: int = 200,
     current_user: User = Depends(require_permission("datasets:read")),
     db: Session = Depends(get_db),
 ):
-    q = db.query(Dataset).filter(Dataset.org_id == current_user.org_id)
+    query = db.query(Dataset).filter(Dataset.org_id == current_user.org_id)
     if category:
-        q = q.filter(Dataset.category == category)
-    return [_serialize_ds(d) for d in q.order_by(Dataset.updated_at.desc()).all()]
+        query = query.filter(Dataset.category == category)
+    if q:
+        query = query.filter(Dataset.name.ilike(f"%{q.strip()}%"))
+    return [_serialize_ds(d) for d in query.order_by(Dataset.updated_at.desc()).limit(min(max(limit, 1), 500)).all()]
+
+
+@router.get("/summary")
+def dataset_sql_summary(
+    current_user: User = Depends(require_permission("datasets:read")),
+    db: Session = Depends(get_db),
+):
+    from sqlalchemy import func
+    cnt, total_rows, avg_q = (
+        db.query(
+            func.count(Dataset.id),
+            func.coalesce(func.sum(Dataset.row_count), 0),
+            func.coalesce(func.avg(Dataset.quality_score), 0.0),
+        )
+        .filter(Dataset.org_id == current_user.org_id)
+        .one()
+    )
+    return {"dataset_count": int(cnt), "total_rows": int(total_rows), "avg_quality_score": round(float(avg_q), 2)}
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
