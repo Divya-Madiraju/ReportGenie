@@ -112,6 +112,18 @@ from app.models.v5_enterprise import (
     StreamDeadLetter,
     StreamEvent,
 )
+from app.models.v6_enterprise import (
+    CommandCenterPreference,
+    CopilotConversation,
+    CopilotMessage,
+    FederatedQueryLog,
+    FinancialSnapshot,
+    IncidentRecord,
+    IngestedDocument,
+    LakehouseLayerTable,
+    ModelExperimentRun,
+    ModelRegistryEntry,
+)
 
 __all__ = [
     "Organization",
@@ -210,4 +222,14 @@ __all__ = [
     "RemediationProposal",
     "DashboardRecommendation",
     "SegmentationRun",
+    "LakehouseLayerTable",
+    "CopilotConversation",
+    "CopilotMessage",
+    "FinancialSnapshot",
+    "FederatedQueryLog",
+    "ModelRegistryEntry",
+    "ModelExperimentRun",
+    "IncidentRecord",
+    "IngestedDocument",
+    "CommandCenterPreference",
 ]
