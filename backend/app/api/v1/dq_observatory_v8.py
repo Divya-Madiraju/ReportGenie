@@ -199,7 +199,7 @@ def investigate_root_cause(
         db.query(LineageEdge)
         .filter(
             LineageEdge.org_id == current_user.org_id,
-            (LineageEdge.target_id == str(ds.id)) | (LineageEdge.source_id == str(ds.id)),
+            (LineageEdge.downstream_id == str(ds.id)) | (LineageEdge.upstream_id == str(ds.id)),
         )
         .limit(25)
         .all()
@@ -222,7 +222,7 @@ def investigate_root_cause(
         "dataset_id": ds.id,
         "dataset_name": ds.name,
         "upstream_downstream_links": [
-            {"source": f"{e.source_type}:{e.source_id}", "target": f"{e.target_type}:{e.target_id}", "relation": e.relation}
+            {"source": f"{e.upstream_type}:{e.upstream_id}", "target": f"{e.downstream_type}:{e.downstream_id}", "relation": e.transformation or "flows_to"}
             for e in edges
         ],
         "recent_versions": [
