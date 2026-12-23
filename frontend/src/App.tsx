@@ -10,12 +10,15 @@ import {
   BrainCircuit,
   Building2,
   CalendarClock,
+  Code2,
   Command,
   Compass,
   Cpu,
   Database,
   DollarSign,
+  EyeOff,
   FileBarChart2,
+  FileCheck2,
   FileSearch,
   FileStack,
   FunctionSquare,
@@ -26,6 +29,7 @@ import {
   GitMerge,
   Globe,
   HardDrive,
+  HeartPulse,
   KeyRound,
   Layers,
   LayoutDashboard,
@@ -35,7 +39,9 @@ import {
   MessageSquare,
   MessageSquareText,
   Network,
+  Radar,
   Radio,
+  Scale,
   ShieldAlert,
   ShieldCheck,
   ShoppingBag,
@@ -61,11 +67,14 @@ import { CollaborationPage } from './pages/CollaborationPage';
 import { CommandCenterPage } from './pages/CommandCenterPage';
 import { ComplianceAuditPage } from './pages/ComplianceAuditPage';
 import { CopilotPage } from './pages/CopilotPage';
+import { DQObservatoryPage } from './pages/DQObservatoryPage';
 import { DashboardHubPage } from './pages/DashboardHubPage';
 import { DataCatalogPage } from './pages/DataCatalogPage';
+import { DataContractsPage } from './pages/DataContractsPage';
 import { DataMarketplacePage } from './pages/DataMarketplacePage';
 import { DataSourcesPage } from './pages/DataSourcesPage';
 import { DatasetsQualityPage } from './pages/DatasetsQualityPage';
+import { DeveloperIntegrationsPage } from './pages/DeveloperIntegrationsPage';
 import { DigitalTwinPage } from './pages/DigitalTwinPage';
 import { FinancialPage } from './pages/FinancialPage';
 import { FormulaEditorPage } from './pages/FormulaEditorPage';
@@ -81,6 +90,7 @@ import { LakehousePage } from './pages/LakehousePage';
 import { LineageGraphPage } from './pages/LineageGraphPage';
 import { LoginPage } from './pages/LoginPage';
 import { MarketplacePage } from './pages/MarketplacePage';
+import { ModelGovernancePage } from './pages/ModelGovernancePage';
 import { MonitoringPage } from './pages/MonitoringPage';
 import { MultimodalDocsPage } from './pages/MultimodalDocsPage';
 import { NLSQLPage } from './pages/NLSQLPage';
@@ -88,10 +98,13 @@ import { OrgIntelligencePage } from './pages/OrgIntelligencePage';
 import { PerformanceLabPage } from './pages/PerformanceLabPage';
 import { PipelineDagPage } from './pages/PipelineDagPage';
 import { PrescriptiveAnalyticsPage } from './pages/PrescriptiveAnalyticsPage';
+import { PrivacyCenterPage } from './pages/PrivacyCenterPage';
+import { ProcessMiningPage } from './pages/ProcessMiningPage';
 import { RemediationPage } from './pages/RemediationPage';
 import { ReportBuilderPage } from './pages/ReportBuilderPage';
 import { ReportLibraryPage } from './pages/ReportLibraryPage';
 import { ResearchStudioPage } from './pages/ResearchStudioPage';
+import { ResiliencePage } from './pages/ResiliencePage';
 import { SchedulingPage } from './pages/SchedulingPage';
 import { SecurityPoliciesPage } from './pages/SecurityPoliciesPage';
 import { SemanticMetricsPage } from './pages/SemanticMetricsPage';
@@ -134,6 +147,9 @@ const NAV = [
     { id: 'lineage', label: 'Lineage & Impact', icon: GitFork },
     { id: 'graph', label: 'Graph Analytics', icon: Network },
     { id: 'datasets', label: 'Datasets & Quality', icon: Table2 },
+    { id: 'data_contracts', label: 'Data Contracts', icon: FileCheck2 },
+    { id: 'dq_observatory', label: 'DQ Observatory', icon: Radar },
+    { id: 'process_mining', label: 'Process Mining', icon: GitBranch },
     { id: 'remediation', label: 'DQ Remediation', icon: Wrench },
   ]},
   { group: 'Reporting', items: [
@@ -149,6 +165,10 @@ const NAV = [
     { id: 'tenants', label: 'Tenants & Backups', icon: Layers },
     { id: 'org_intel', label: 'Org Intelligence', icon: Globe },
     { id: 'zerotrust', label: 'Zero-Trust Security', icon: ShieldAlert },
+    { id: 'privacy', label: 'Privacy Center', icon: EyeOff },
+    { id: 'model_gov', label: 'Model Governance', icon: Scale },
+    { id: 'resilience', label: 'Resilience & DR', icon: HeartPulse },
+    { id: 'developer', label: 'Developer APIs', icon: Code2 },
     { id: 'ai_workflows', label: 'AI Process Flows', icon: Workflow },
     { id: 'iam', label: 'IAM & API Tokens', icon: KeyRound },
     { id: 'incidents', label: 'Incidents', icon: AlertOctagon },
@@ -206,6 +226,13 @@ export const App: React.FC = () => {
       case 'lineage': return <LineageGraphPage />;
       case 'graph': return <GraphAnalyticsPage />;
       case 'datasets': return <DatasetsQualityPage />;
+      case 'data_contracts': return <DataContractsPage />;
+      case 'dq_observatory': return <DQObservatoryPage />;
+      case 'process_mining': return <ProcessMiningPage />;
+      case 'privacy': return <PrivacyCenterPage />;
+      case 'model_gov': return <ModelGovernancePage />;
+      case 'resilience': return <ResiliencePage />;
+      case 'developer': return <DeveloperIntegrationsPage />;
       case 'remediation': return <RemediationPage />;
       case 'builder': return <ReportBuilderPage />;
       case 'formulas': return <FormulaEditorPage />;
