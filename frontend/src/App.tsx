@@ -6,10 +6,13 @@ import {
   BellRing,
   BookOpen,
   Bot,
+  Box,
   BrainCircuit,
   Building2,
   CalendarClock,
   Command,
+  Compass,
+  Cpu,
   Database,
   DollarSign,
   FileBarChart2,
@@ -21,6 +24,7 @@ import {
   GitCompareArrows,
   GitFork,
   GitMerge,
+  Globe,
   HardDrive,
   KeyRound,
   Layers,
@@ -32,18 +36,23 @@ import {
   MessageSquareText,
   Network,
   Radio,
+  ShieldAlert,
   ShieldCheck,
+  ShoppingBag,
   Sigma,
   Sparkles,
   Store,
   Table2,
   Terminal,
+  Workflow,
   Wrench,
   Zap,
 } from 'lucide-react';
 import { useAuth } from './context/AuthContext';
 import { AIAgentsPage } from './pages/AIAgentsPage';
+import { AIOpsCenterPage } from './pages/AIOpsCenterPage';
 import { AIReportStudioPage } from './pages/AIReportStudioPage';
+import { AIWorkflowsPage } from './pages/AIWorkflowsPage';
 import { AdvancedAnalyticsPage } from './pages/AdvancedAnalyticsPage';
 import { AiAnalyticsPage } from './pages/AiAnalyticsPage';
 import { AlertsPresencePage } from './pages/AlertsPresencePage';
@@ -54,8 +63,10 @@ import { ComplianceAuditPage } from './pages/ComplianceAuditPage';
 import { CopilotPage } from './pages/CopilotPage';
 import { DashboardHubPage } from './pages/DashboardHubPage';
 import { DataCatalogPage } from './pages/DataCatalogPage';
+import { DataMarketplacePage } from './pages/DataMarketplacePage';
 import { DataSourcesPage } from './pages/DataSourcesPage';
 import { DatasetsQualityPage } from './pages/DatasetsQualityPage';
+import { DigitalTwinPage } from './pages/DigitalTwinPage';
 import { FinancialPage } from './pages/FinancialPage';
 import { FormulaEditorPage } from './pages/FormulaEditorPage';
 import { GovernancePage } from './pages/GovernancePage';
@@ -65,17 +76,22 @@ import { IncidentsPage } from './pages/IncidentsPage';
 import { IndustryPacksPage } from './pages/IndustryPacksPage';
 import { IngestionEtlPage } from './pages/IngestionEtlPage';
 import { JobQueuePage } from './pages/JobQueuePage';
+import { KnowledgeHubPage } from './pages/KnowledgeHubPage';
 import { LakehousePage } from './pages/LakehousePage';
 import { LineageGraphPage } from './pages/LineageGraphPage';
 import { LoginPage } from './pages/LoginPage';
 import { MarketplacePage } from './pages/MarketplacePage';
 import { MonitoringPage } from './pages/MonitoringPage';
+import { MultimodalDocsPage } from './pages/MultimodalDocsPage';
 import { NLSQLPage } from './pages/NLSQLPage';
+import { OrgIntelligencePage } from './pages/OrgIntelligencePage';
 import { PerformanceLabPage } from './pages/PerformanceLabPage';
 import { PipelineDagPage } from './pages/PipelineDagPage';
+import { PrescriptiveAnalyticsPage } from './pages/PrescriptiveAnalyticsPage';
 import { RemediationPage } from './pages/RemediationPage';
 import { ReportBuilderPage } from './pages/ReportBuilderPage';
 import { ReportLibraryPage } from './pages/ReportLibraryPage';
+import { ResearchStudioPage } from './pages/ResearchStudioPage';
 import { SchedulingPage } from './pages/SchedulingPage';
 import { SecurityPoliciesPage } from './pages/SecurityPoliciesPage';
 import { SemanticMetricsPage } from './pages/SemanticMetricsPage';
@@ -83,12 +99,19 @@ import { StreamingPage } from './pages/StreamingPage';
 import { TenantAdminPage } from './pages/TenantAdminPage';
 import { VisualJoinPage } from './pages/VisualJoinPage';
 import { WarehousePage } from './pages/WarehousePage';
+import { ZeroTrustPage } from './pages/ZeroTrustPage';
 
 const NAV = [
   { group: 'Analytics', items: [
     { id: 'command_center', label: 'Command Center', icon: Command },
+    { id: 'ai_ops', label: 'AI Operations Center', icon: Cpu },
     { id: 'dashboard', label: 'BI Dashboards', icon: LayoutDashboard },
     { id: 'copilot', label: 'AI Business Copilot', icon: MessageSquareText },
+    { id: 'research', label: 'AI Research Studio', icon: Compass },
+    { id: 'knowledge', label: 'Knowledge Hub (RAG)', icon: BookOpen },
+    { id: 'multimodal', label: 'Multimodal Docs', icon: FileSearch },
+    { id: 'prescriptive', label: 'Prescriptive Analytics', icon: Sigma },
+    { id: 'digital_twin', label: 'Digital Twin Sim', icon: Box },
     { id: 'ai_studio', label: 'AI Report Studio', icon: Sparkles },
     { id: 'ai_agents', label: 'AI Agent Studio', icon: Bot },
     { id: 'nl_sql', label: 'NL-to-SQL Studio', icon: Terminal },
@@ -100,6 +123,7 @@ const NAV = [
   { group: 'Data Platform', items: [
     { id: 'sources', label: 'Data Sources', icon: Database },
     { id: 'marketplace', label: 'Marketplace', icon: Store },
+    { id: 'data_marketplace', label: 'Data Marketplace', icon: ShoppingBag },
     { id: 'lakehouse', label: 'Data Lakehouse', icon: HardDrive },
     { id: 'streaming', label: 'Streaming Analytics', icon: Radio },
     { id: 'joins', label: 'Visual Joins', icon: GitCompareArrows },
@@ -123,6 +147,9 @@ const NAV = [
   ]},
   { group: 'Enterprise', items: [
     { id: 'tenants', label: 'Tenants & Backups', icon: Layers },
+    { id: 'org_intel', label: 'Org Intelligence', icon: Globe },
+    { id: 'zerotrust', label: 'Zero-Trust Security', icon: ShieldAlert },
+    { id: 'ai_workflows', label: 'AI Process Flows', icon: Workflow },
     { id: 'iam', label: 'IAM & API Tokens', icon: KeyRound },
     { id: 'incidents', label: 'Incidents', icon: AlertOctagon },
     { id: 'compliance', label: 'Audit & Compliance', icon: FileSearch },
@@ -149,6 +176,16 @@ export const App: React.FC = () => {
   const renderPage = () => {
     switch (page) {
       case 'command_center': return <CommandCenterPage />;
+      case 'ai_ops': return <AIOpsCenterPage />;
+      case 'research': return <ResearchStudioPage />;
+      case 'knowledge': return <KnowledgeHubPage />;
+      case 'multimodal': return <MultimodalDocsPage />;
+      case 'prescriptive': return <PrescriptiveAnalyticsPage />;
+      case 'digital_twin': return <DigitalTwinPage />;
+      case 'data_marketplace': return <DataMarketplacePage />;
+      case 'org_intel': return <OrgIntelligencePage />;
+      case 'zerotrust': return <ZeroTrustPage />;
+      case 'ai_workflows': return <AIWorkflowsPage />;
       case 'dashboard': return <DashboardHubPage />;
       case 'copilot': return <CopilotPage />;
       case 'ai_studio': return <AIReportStudioPage />;
