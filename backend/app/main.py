@@ -8,9 +8,13 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1 import (
+    advanced_analytics,
     ai_ml,
+    ai_v2,
     auth,
     automation,
+    catalog,
+    collaboration,
     dashboards,
     datasets,
     datasources,
@@ -18,16 +22,22 @@ from app.api.v1 import (
     governance,
     industry,
     ingestion,
+    marketplace,
+    monitoring,
     nl_query,
+    pipelines,
     quality,
     reports,
     schedules,
+    security_governance,
     system,
     templates,
     users,
+    warehouse,
 )
 from app.core.config import settings
 from app.core.logging import configure_logging, get_logger
+from app.core.metrics import MetricsMiddleware
 from app.core.rate_limit import RateLimitMiddleware
 from app.db.base import Base
 from app.db.seed_data import seed_initial_data
@@ -68,6 +78,7 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
     application.add_middleware(RateLimitMiddleware)
+    application.add_middleware(MetricsMiddleware)
 
     prefix = settings.API_V1_PREFIX
     for router in (
@@ -84,10 +95,19 @@ def create_app() -> FastAPI:
         schedules.router,
         dashboards.router,
         ai_ml.router,
+        ai_v2.router,
         nl_query.router,
         industry.router,
         governance.router,
         automation.router,
+        warehouse.router,
+        pipelines.router,
+        catalog.router,
+        advanced_analytics.router,
+        collaboration.router,
+        security_governance.router,
+        marketplace.router,
+        monitoring.router,
     ):
         application.include_router(router, prefix=prefix)
 
