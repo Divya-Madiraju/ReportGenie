@@ -30,6 +30,7 @@ from app.api.v1 import (
     data_marketplace_v7,
     datasets,
     datasources,
+    developer_v8,
     documents_v6,
     dq_observatory_v8,
     etl,
@@ -198,6 +199,7 @@ def create_app() -> FastAPI:
         privacy_v8.router,
         model_governance_v8.router,
         resilience_v8.router,
+        developer_v8.router,
     ):
         application.include_router(router, prefix=prefix)
 
