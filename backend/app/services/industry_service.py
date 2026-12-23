@@ -59,6 +59,76 @@ INDUSTRY_PACKS: Dict[str, Dict[str, Any]] = {
         "dataset_name": "Operations Throughput Log",
         "category": "operations",
     },
+    "banking": {
+        "name": "Banking & Lending",
+        "description": "Loan portfolio quality, NPL ratios, net interest income, deposits, and branch liquidity.",
+        "reports": ["Loan Portfolio Health", "Net Interest Margin Report", "Branch Deposits Summary", "Credit Risk Exposure"],
+        "dataset_name": "Banking Portfolio (Synthetic)",
+        "category": "banking",
+    },
+    "insurance": {
+        "name": "Insurance & Claims",
+        "description": "Written premiums, claims loss ratios, underwriting margin, and policy renewal rates.",
+        "reports": ["Claims Loss Ratio Report", "Policy Renewal Cohort", "Underwriting Margin", "Agent Production Summary"],
+        "dataset_name": "Insurance Claims Ledger",
+        "category": "insurance",
+    },
+    "logistics": {
+        "name": "Logistics & Supply Chain",
+        "description": "On-time delivery, freight cost per mile, carrier performance, and warehouse dwell time.",
+        "reports": ["Carrier On-Time Report", "Freight Cost Analysis", "Route Efficiency Summary", "Dwell Time Exceptions"],
+        "dataset_name": "Logistics Shipments 2026",
+        "category": "logistics",
+    },
+    "manufacturing": {
+        "name": "Manufacturing & OEE",
+        "description": "Overall equipment effectiveness, yield rate, scrap cost, downtime, and production output.",
+        "reports": ["Plant OEE Scorecard", "Scrap & Defect Trend", "Line Downtime Analysis", "Production Output Summary"],
+        "dataset_name": "Manufacturing Production Log",
+        "category": "manufacturing",
+    },
+    "telecom": {
+        "name": "Telecommunications",
+        "description": "ARPU, subscriber churn, network uptime, bandwidth utilization, and ticket resolution.",
+        "reports": ["Subscriber Churn & ARPU", "Regional Network Uptime", "Bandwidth Capacity Report", "Support SLA Trend"],
+        "dataset_name": "Telecom Operations 2026",
+        "category": "telecom",
+    },
+    "real_estate": {
+        "name": "Real Estate & Leasing",
+        "description": "Occupancy rates, NOI, rent collection, lease renewals, and maintenance cost per sqft.",
+        "reports": ["Portfolio Occupancy & NOI", "Rent Collection Summary", "Lease Expiration Schedule", "Maintenance Expense Report"],
+        "dataset_name": "Property Portfolio Analytics",
+        "category": "real_estate",
+    },
+    "hospitality": {
+        "name": "Hospitality & Hotels",
+        "description": "RevPAR, ADR, occupancy percentage, booking channel mix, and guest satisfaction scores.",
+        "reports": ["RevPAR & ADR Executive Report", "Occupancy by Property", "Channel Mix Analysis", "Guest Satisfaction Trend"],
+        "dataset_name": "Hotel Performance 2026",
+        "category": "hospitality",
+    },
+    "ecommerce": {
+        "name": "E-Commerce Analytics",
+        "description": "GMV, average order value, cart abandonment, conversion rate, refund rate, and CAC.",
+        "reports": ["GMV & AOV Performance", "Conversion Funnel Report", "Refund & Return Analysis", "Customer Acquisition Summary"],
+        "dataset_name": "E-Commerce Orders 2026",
+        "category": "ecommerce",
+    },
+    "government": {
+        "name": "Government Administration",
+        "description": "Public budget execution, citizen service SLAs, permit turnaround, and program outcomes.",
+        "reports": ["Public Budget Execution", "Permit Processing SLA", "Department Service Metrics", "Grant Utilization Summary"],
+        "dataset_name": "Civic Services Performance",
+        "category": "government",
+    },
+    "nonprofit": {
+        "name": "Non-Profit & Grants",
+        "description": "Donor retention, fundraising efficiency, grant spend compliance, and beneficiary reach.",
+        "reports": ["Donor Retention & Giving", "Grant Spend Compliance", "Program Impact Report", "Fundraising Cost Ratio"],
+        "dataset_name": "Non-Profit Impact Ledger",
+        "category": "nonprofit",
+    },
 }
 
 
@@ -167,7 +237,7 @@ def generate_synthetic_dataset(industry: str, seed: int = 42) -> List[Dict[str, 
                     "attributed_revenue": revenue,
                     "roi_pct": round(((revenue - spend) / spend) * 100.0, 1),
                 })
-    else:  # operations
+    elif industry == "operations":
         units = ["Logistics Hub A", "Support Tier 1", "Support Tier 2", "Fulfillment Center", "IT Ops"]
         for w in range(10):
             dt = (start + timedelta(days=w * 7)).isoformat()
@@ -181,5 +251,30 @@ def generate_synthetic_dataset(industry: str, seed: int = 42) -> List[Dict[str, 
                     "sla_compliance_pct": round(rng.uniform(83.0, 99.4), 1),
                     "avg_cycle_hours": round(rng.uniform(2.1, 18.4), 1),
                     "utilization_pct": round(rng.uniform(62.0, 95.0), 1),
+                })
+    else:
+        # Tailored synthetic datasets for v2.0 vertical packs
+        spec_map = {
+            "banking": (["Retail Lending", "Commercial", "Mortgage", "Treasury"], ("loan_volume", 150000, 980000), ("net_interest_income", 12000, 65000), ("npl_ratio_pct", 0.4, 3.8)),
+            "insurance": (["Auto", "Health", "Property", "Commercial Liability"], ("written_premium", 80000, 420000), ("claims_paid", 40000, 290000), ("loss_ratio_pct", 45.0, 88.0)),
+            "logistics": (["Express Air", "Regional Ground", "Ocean Freight", "Last Mile"], ("shipments", 200, 1400), ("freight_cost", 18000, 92000), ("on_time_pct", 82.0, 99.1)),
+            "manufacturing": (["Plant North", "Plant South", "Assembly B", "Packaging C"], ("units_produced", 1200, 8500), ("scrap_cost", 1500, 14000), ("oee_pct", 64.0, 93.5)),
+            "telecom": (["Northeast", "Midwest", "West Coast", "Southeast"], ("subscribers", 15000, 95000), ("arpu", 42.0, 88.0), ("churn_pct", 0.8, 3.4)),
+            "real_estate": (["Metro Tower", "Tech Park", "Harbor Plaza", "Retail Strip"], ("rental_income", 60000, 280000), ("maintenance_cost", 8000, 42000), ("occupancy_pct", 76.0, 98.5)),
+            "hospitality": (["Grand Downtown", "Airport Inn", "Resort Bay", "City Boutique"], ("room_revenue", 35000, 190000), ("adr", 115.0, 340.0), ("occupancy_pct", 58.0, 94.0)),
+            "ecommerce": (["Direct Web", "Mobile App", "Marketplace A", "Social Shop"], ("gmv", 45000, 260000), ("orders", 420, 2900), ("conversion_pct", 1.8, 6.4)),
+            "government": (["Public Works", "Licensing", "Parks & Rec", "Housing"], ("allocated_budget", 90000, 450000), ("spent_amount", 65000, 410000), ("sla_met_pct", 79.0, 97.5)),
+            "nonprofit": (["Clean Water", "STEM Youth", "Food Bank", "Disaster Relief"], ("donations", 25000, 185000), ("program_spend", 20000, 160000), ("retention_pct", 54.0, 89.0)),
+        }
+        segments, m1, m2, m3 = spec_map.get(industry, spec_map["banking"])
+        for m in range(8):
+            dt = (start + timedelta(days=30 * m)).isoformat()
+            for seg in segments:
+                rows.append({
+                    "period": dt,
+                    "segment": seg,
+                    m1[0]: round(rng.uniform(m1[1], m1[2]), 2),
+                    m2[0]: round(rng.uniform(m2[1], m2[2]), 2),
+                    m3[0]: round(rng.uniform(m3[1], m3[2]), 2),
                 })
     return rows
