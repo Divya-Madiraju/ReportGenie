@@ -124,6 +124,18 @@ from app.models.v6_enterprise import (
     ModelExperimentRun,
     ModelRegistryEntry,
 )
+from app.models.v7_enterprise import (
+    AIWorkflowBlueprint,
+    CausalAnalysisRun,
+    DataAccessRequest,
+    DataMarketplaceListing,
+    KnowledgeDocument,
+    KnowledgeEntity,
+    OrgDataSharingAgreement,
+    ResearchAgentRun,
+    SimulationRun,
+    ZeroTrustSessionRisk,
+)
 
 __all__ = [
     "Organization",
@@ -232,4 +244,14 @@ __all__ = [
     "IncidentRecord",
     "IngestedDocument",
     "CommandCenterPreference",
+    "ResearchAgentRun",
+    "KnowledgeDocument",
+    "KnowledgeEntity",
+    "CausalAnalysisRun",
+    "SimulationRun",
+    "DataMarketplaceListing",
+    "DataAccessRequest",
+    "ZeroTrustSessionRisk",
+    "AIWorkflowBlueprint",
+    "OrgDataSharingAgreement",
 ]
