@@ -72,7 +72,7 @@ def dispatch_next_jobs(max_jobs: int = 5, current_user: User = Depends(require_p
     skipped_dep = []
     for j in queued:
         if j.depends_on_job_id:
-            parent = db.get(BackgroundJob, j.depends_on_job_id)
+            parent = db.query(BackgroundJob).filter(BackgroundJob.id == j.depends_on_job_id, BackgroundJob.org_id == current_user.org_id).first()
             if not parent or parent.status != "completed":
                 skipped_dep.append(j.id)
                 continue
@@ -106,3 +106,39 @@ def list_workers(current_user: User = Depends(require_permission("automation:rea
         {"worker_id": w.worker_id, "status": w.status, "jobs_completed": w.jobs_completed, "jobs_failed": w.jobs_failed, "last_heartbeat_at": w.last_heartbeat_at}
         for w in rows
     ]
+
+
+@router.post("/{job_id}/retry")
+def retry_job(job_id: int, current_user: User = Depends(require_permission("automation:run")), db: Session = Depends(get_db)):
+    job = db.query(BackgroundJob).filter(BackgroundJob.id == job_id, BackgroundJob.org_id == current_user.org_id).first()
+    if not job:
+        raise HTTPException(status_code=404, detail="Job not found.")
+    if job.status not in {"failed", "cancelled"}:
+        raise HTTPException(status_code=400, detail="Only failed or cancelled jobs can be retried.")
+    if job.attempts >= job.max_retries:
+        raise HTTPException(status_code=400, detail="Job has exhausted max_retries.")
+    job.status = "queued"
+    job.error_message = ""
+    db.commit()
+    return {"id": job.id, "status": job.status, "attempts": job.attempts, "max_retries": job.max_retries}
+
+
+@router.post("/{job_id}/cancel")
+def cancel_job(job_id: int, current_user: User = Depends(require_permission("automation:write")), db: Session = Depends(get_db)):
+    job = db.query(BackgroundJob).filter(BackgroundJob.id == job_id, BackgroundJob.org_id == current_user.org_id).first()
+    if not job:
+        raise HTTPException(status_code=404, detail="Job not found.")
+    if job.status == "completed":
+        raise HTTPException(status_code=400, detail="Completed jobs cannot be cancelled.")
+    job.status = "cancelled"
+    db.commit()
+    return {"id": job.id, "status": job.status}
+
+
+@router.get("/stats")
+def queue_stats(current_user: User = Depends(require_permission("automation:read")), db: Session = Depends(get_db)):
+    rows = db.query(BackgroundJob).filter(BackgroundJob.org_id == current_user.org_id).all()
+    counts: Dict[str, int] = {}
+    for j in rows:
+        counts[j.status] = counts.get(j.status, 0) + 1
+    return {"total": len(rows), "by_status": counts}
