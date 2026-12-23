@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.api.v1.deps import record_audit, require_permission
 from app.db.session import get_db
-from app.models import ReportDefinition, ReportRecipient, ReportSchedule, User
+from app.models import ReportDefinition, ReportExecutionLog, ReportRecipient, ReportSchedule, User
 from app.services.scheduler_service import compute_next_run, run_schedule_now
 
 router = APIRouter(prefix="/schedules", tags=["Scheduling & Distribution"])
@@ -138,3 +138,58 @@ def delete_schedule(
         raise HTTPException(status_code=404, detail="Schedule not found.")
     db.delete(sched)
     db.commit()
+
+
+class ScheduleUpdate(BaseModel):
+    name: str | None = None
+    frequency: str | None = None
+    cron_expression: str | None = None
+    timezone: str | None = None
+    output_formats: List[str] | None = None
+    channels: List[str] | None = None
+
+
+@router.put("/{schedule_id}")
+def update_schedule(
+    schedule_id: int,
+    payload: ScheduleUpdate,
+    current_user: User = Depends(require_permission("schedules:write")),
+    db: Session = Depends(get_db),
+):
+    sched = db.query(ReportSchedule).filter(ReportSchedule.id == schedule_id, ReportSchedule.org_id == current_user.org_id).first()
+    if not sched:
+        raise HTTPException(status_code=404, detail="Schedule not found.")
+    if payload.name is not None:
+        sched.name = payload.name
+    if payload.frequency is not None:
+        sched.frequency = payload.frequency
+    if payload.cron_expression is not None:
+        sched.cron_expression = payload.cron_expression
+    if payload.timezone is not None:
+        sched.timezone = payload.timezone
+    if payload.output_formats is not None:
+        sched.output_formats_json = payload.output_formats
+    if payload.channels is not None:
+        sched.channels_json = payload.channels
+    sched.next_run_at = compute_next_run(sched.frequency, sched.timezone)
+    db.commit()
+    return _serialize_schedule(sched)
+
+
+@router.get("/{schedule_id}/history")
+def schedule_history(
+    schedule_id: int,
+    current_user: User = Depends(require_permission("schedules:read")),
+    db: Session = Depends(get_db),
+):
+    sched = db.query(ReportSchedule).filter(ReportSchedule.id == schedule_id, ReportSchedule.org_id == current_user.org_id).first()
+    if not sched:
+        raise HTTPException(status_code=404, detail="Schedule not found.")
+    logs = (
+        db.query(ReportExecutionLog)
+        .filter(ReportExecutionLog.report_id == sched.report_id)
+        .order_by(ReportExecutionLog.id.desc())
+        .limit(50)
+        .all()
+    )
+    return [{"id": l.id, "status": l.status, "output_format": l.output_format, "duration_ms": l.duration_ms, "message": l.message, "created_at": l.created_at} for l in logs]
