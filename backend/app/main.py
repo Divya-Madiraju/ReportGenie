@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1 import (
     advanced_analytics,
+    agents_v5,
     ai_ml,
     ai_studio,
     ai_v2,
@@ -26,6 +27,7 @@ from app.api.v1 import (
     etl,
     formulas,
     governance,
+    iam_v5,
     industry,
     ingestion,
     jobs,
@@ -38,11 +40,15 @@ from app.api.v1 import (
     operations_v3,
     performance,
     pipelines,
+    predictive_v5,
     presence_v4,
     quality,
+    remediation_v5,
     reports,
     schedules,
     security_governance,
+    semantic_v5,
+    streaming_v5,
     system,
     templates,
     tenants,
@@ -136,6 +142,12 @@ def create_app() -> FastAPI:
         presence_v4.router,
         alerts_v4.router,
         compliance_v4.router,
+        agents_v5.router,
+        semantic_v5.router,
+        streaming_v5.router,
+        iam_v5.router,
+        remediation_v5.router,
+        predictive_v5.router,
     ):
         application.include_router(router, prefix=prefix)
 
