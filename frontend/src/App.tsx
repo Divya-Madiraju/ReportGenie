@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   Activity,
+  AlertOctagon,
   BarChart3,
   BellRing,
   BookOpen,
@@ -8,7 +9,9 @@ import {
   BrainCircuit,
   Building2,
   CalendarClock,
+  Command,
   Database,
+  DollarSign,
   FileBarChart2,
   FileSearch,
   FileStack,
@@ -26,6 +29,8 @@ import {
   Lock,
   LogOut,
   MessageSquare,
+  MessageSquareText,
+  Network,
   Radio,
   ShieldCheck,
   Sigma,
@@ -44,17 +49,23 @@ import { AiAnalyticsPage } from './pages/AiAnalyticsPage';
 import { AlertsPresencePage } from './pages/AlertsPresencePage';
 import { AutomationPage } from './pages/AutomationPage';
 import { CollaborationPage } from './pages/CollaborationPage';
+import { CommandCenterPage } from './pages/CommandCenterPage';
 import { ComplianceAuditPage } from './pages/ComplianceAuditPage';
+import { CopilotPage } from './pages/CopilotPage';
 import { DashboardHubPage } from './pages/DashboardHubPage';
 import { DataCatalogPage } from './pages/DataCatalogPage';
 import { DataSourcesPage } from './pages/DataSourcesPage';
 import { DatasetsQualityPage } from './pages/DatasetsQualityPage';
+import { FinancialPage } from './pages/FinancialPage';
 import { FormulaEditorPage } from './pages/FormulaEditorPage';
 import { GovernancePage } from './pages/GovernancePage';
+import { GraphAnalyticsPage } from './pages/GraphAnalyticsPage';
 import { IAMTokensPage } from './pages/IAMTokensPage';
+import { IncidentsPage } from './pages/IncidentsPage';
 import { IndustryPacksPage } from './pages/IndustryPacksPage';
 import { IngestionEtlPage } from './pages/IngestionEtlPage';
 import { JobQueuePage } from './pages/JobQueuePage';
+import { LakehousePage } from './pages/LakehousePage';
 import { LineageGraphPage } from './pages/LineageGraphPage';
 import { LoginPage } from './pages/LoginPage';
 import { MarketplacePage } from './pages/MarketplacePage';
@@ -75,10 +86,13 @@ import { WarehousePage } from './pages/WarehousePage';
 
 const NAV = [
   { group: 'Analytics', items: [
+    { id: 'command_center', label: 'Command Center', icon: Command },
     { id: 'dashboard', label: 'BI Dashboards', icon: LayoutDashboard },
+    { id: 'copilot', label: 'AI Business Copilot', icon: MessageSquareText },
     { id: 'ai_studio', label: 'AI Report Studio', icon: Sparkles },
     { id: 'ai_agents', label: 'AI Agent Studio', icon: Bot },
     { id: 'nl_sql', label: 'NL-to-SQL Studio', icon: Terminal },
+    { id: 'financial', label: 'Financial Intelligence', icon: DollarSign },
     { id: 'semantic', label: 'Semantic Metrics', icon: Layers },
     { id: 'adv_analytics', label: 'Advanced Analytics', icon: Sigma },
     { id: 'ai', label: 'AI & Forecasting', icon: BrainCircuit },
@@ -86,6 +100,7 @@ const NAV = [
   { group: 'Data Platform', items: [
     { id: 'sources', label: 'Data Sources', icon: Database },
     { id: 'marketplace', label: 'Marketplace', icon: Store },
+    { id: 'lakehouse', label: 'Data Lakehouse', icon: HardDrive },
     { id: 'streaming', label: 'Streaming Analytics', icon: Radio },
     { id: 'joins', label: 'Visual Joins', icon: GitCompareArrows },
     { id: 'etl', label: 'Ingestion & ETL', icon: GitBranch },
@@ -93,6 +108,7 @@ const NAV = [
     { id: 'warehouse', label: 'Data Warehouse', icon: HardDrive },
     { id: 'catalog', label: 'Data Catalog', icon: BookOpen },
     { id: 'lineage', label: 'Lineage & Impact', icon: GitFork },
+    { id: 'graph', label: 'Graph Analytics', icon: Network },
     { id: 'datasets', label: 'Datasets & Quality', icon: Table2 },
     { id: 'remediation', label: 'DQ Remediation', icon: Wrench },
   ]},
@@ -108,6 +124,7 @@ const NAV = [
   { group: 'Enterprise', items: [
     { id: 'tenants', label: 'Tenants & Backups', icon: Layers },
     { id: 'iam', label: 'IAM & API Tokens', icon: KeyRound },
+    { id: 'incidents', label: 'Incidents', icon: AlertOctagon },
     { id: 'compliance', label: 'Audit & Compliance', icon: FileSearch },
     { id: 'governance', label: 'Governance & RBAC', icon: ShieldCheck },
     { id: 'security_policies', label: 'RLS & Masking', icon: Lock },
@@ -131,14 +148,18 @@ export const App: React.FC = () => {
 
   const renderPage = () => {
     switch (page) {
+      case 'command_center': return <CommandCenterPage />;
       case 'dashboard': return <DashboardHubPage />;
+      case 'copilot': return <CopilotPage />;
       case 'ai_studio': return <AIReportStudioPage />;
       case 'ai_agents': return <AIAgentsPage />;
       case 'nl_sql': return <NLSQLPage />;
+      case 'financial': return <FinancialPage />;
       case 'semantic': return <SemanticMetricsPage />;
       case 'adv_analytics': return <AdvancedAnalyticsPage />;
       case 'sources': return <DataSourcesPage />;
       case 'marketplace': return <MarketplacePage />;
+      case 'lakehouse': return <LakehousePage />;
       case 'streaming': return <StreamingPage />;
       case 'joins': return <VisualJoinPage />;
       case 'etl': return <IngestionEtlPage />;
@@ -146,6 +167,7 @@ export const App: React.FC = () => {
       case 'warehouse': return <WarehousePage />;
       case 'catalog': return <DataCatalogPage />;
       case 'lineage': return <LineageGraphPage />;
+      case 'graph': return <GraphAnalyticsPage />;
       case 'datasets': return <DatasetsQualityPage />;
       case 'remediation': return <RemediationPage />;
       case 'builder': return <ReportBuilderPage />;
@@ -158,6 +180,7 @@ export const App: React.FC = () => {
       case 'industry': return <IndustryPacksPage />;
       case 'tenants': return <TenantAdminPage />;
       case 'iam': return <IAMTokensPage />;
+      case 'incidents': return <IncidentsPage />;
       case 'compliance': return <ComplianceAuditPage />;
       case 'governance': return <GovernancePage />;
       case 'security_policies': return <SecurityPoliciesPage />;
