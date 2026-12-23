@@ -39,3 +39,22 @@ def certify_all_connectors(current_user: User = Depends(require_permission("data
         results.append(res)
     db.commit()
     return {"total": len(results), "all_passed": all(r["passed"] for r in results), "results": results}
+
+
+@router.get("/health")
+def connector_health_summary(
+    current_user: User = Depends(require_permission("datasources:read")),
+    db: Session = Depends(get_db),
+):
+    rows = db.query(ConnectorCertification).order_by(ConnectorCertification.id.desc()).limit(200).all()
+    agg = {}
+    for r in rows:
+        entry = agg.setdefault(r.source_type, {"source_type": r.source_type, "runs": 0, "passed_runs": 0, "latest_passed": r.passed})
+        entry["runs"] += 1
+        if r.passed:
+            entry["passed_runs"] += 1
+    items = [
+        {**v, "pass_rate_pct": round((v["passed_runs"] / max(1, v["runs"])) * 100.0, 2)}
+        for v in agg.values()
+    ]
+    return {"connectors_tracked": len(items), "summary": sorted(items, key=lambda x: x["source_type"])}
