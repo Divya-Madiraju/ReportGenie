@@ -28,6 +28,7 @@ from app.api.v1 import (
     connector_sdk,
     contracts_v8,
     copilot_v6,
+    customer_intel,
     dashboards,
     dashboards_v4,
     data_marketplace_v7,
@@ -216,6 +217,7 @@ def create_app() -> FastAPI:
         alerts_v9.router,
         cockpit_v9.router,
         business_risk.router,
+        customer_intel.router,
     ):
         application.include_router(router, prefix=prefix)
 
