@@ -225,6 +225,16 @@ def create_app() -> FastAPI:
     def root_health():
         return {"status": "ok", "service": settings.APP_NAME, "version": settings.APP_VERSION}
 
+    @application.get("/health/ready")
+    def readiness_probe():
+        from sqlalchemy import text
+        db = SessionLocal()
+        try:
+            db.execute(text("SELECT 1"))
+            return {"status": "ready", "database": "reachable"}
+        finally:
+            db.close()
+
     return application
 
 
