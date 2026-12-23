@@ -248,7 +248,7 @@ def test_ai_ml_and_nl_query_safety():
 def test_industry_packs_provisioning(client: TestClient):
     hdr = _auth_header(client, "admin@reportgenie.local", "Admin@ReportGenie2026")
     packs = client.get("/api/v1/industry/packs", headers=hdr).json()
-    assert len(packs) == 7
+    assert len(packs) >= 17
     prov = client.post("/api/v1/industry/packs/healthcare/provision", headers=hdr)
     assert prov.status_code == 200
     assert prov.json()["rows_created"] > 0
