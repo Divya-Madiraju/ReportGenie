@@ -30,6 +30,7 @@ from app.api.v1 import (
     data_marketplace_v7,
     datasets,
     datasources,
+    decisions_v9,
     developer_v8,
     documents_v6,
     dq_observatory_v8,
@@ -58,6 +59,7 @@ from app.api.v1 import (
     nl_query,
     nl_sql,
     operations_v3,
+    optimization_v9,
     org_intel_v7,
     performance,
     pipelines,
@@ -204,6 +206,8 @@ def create_app() -> FastAPI:
         developer_v8.router,
         forecasting_v9.router,
         experiments_v9.router,
+        decisions_v9.router,
+        optimization_v9.router,
     ):
         application.include_router(router, prefix=prefix)
 
