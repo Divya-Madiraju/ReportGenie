@@ -144,3 +144,21 @@ def list_audit_logs(
         }
         for r in rows
     ]
+
+
+@router.get("/approvals/summary")
+def approvals_summary(
+    current_user: User = Depends(require_permission("governance:read")),
+    db: Session = Depends(get_db),
+):
+    rows = db.query(ApprovalWorkflow).filter(ApprovalWorkflow.org_id == current_user.org_id).all()
+    now = datetime.now(timezone.utc)
+    counts = {"pending": 0, "approved": 0, "rejected": 0}
+    overdue = 0
+    for a in rows:
+        counts[a.status] = counts.get(a.status, 0) + 1
+        if a.status == "pending" and a.created_at:
+            ts = a.created_at if a.created_at.tzinfo else a.created_at.replace(tzinfo=timezone.utc)
+            if (now - ts).total_seconds() > 48 * 3600:
+                overdue += 1
+    return {"total": len(rows), "by_status": counts, "overdue_pending_48h": overdue}
