@@ -15,6 +15,12 @@ from app.connectors.enterprise_connectors import (
     WebhookConnector,
 )
 from app.connectors.mssql_connector import MSSQLConnector
+from app.connectors.warehouse_connectors import (
+    BigQueryConnector,
+    DatabricksConnector,
+    RedshiftConnector,
+    SnowflakeConnector,
+)
 from app.connectors.file_connectors import (
     CSVConnector,
     ExcelConnector,
@@ -59,5 +65,9 @@ for _cls in (
     WebhookConnector,
     SFTPConnector,
     CloudStorageConnector,
+    SnowflakeConnector,
+    BigQueryConnector,
+    RedshiftConnector,
+    DatabricksConnector,
 ):
     registry.register(_cls)
