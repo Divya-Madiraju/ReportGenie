@@ -100,6 +100,18 @@ from app.models.v4_enterprise import (
     UserPresenceSession,
     WorkspaceConfig,
 )
+from app.models.v5_enterprise import (
+    AIAgentRun,
+    ApiToken,
+    DashboardRecommendation,
+    RemediationProposal,
+    SegmentationRun,
+    SemanticMetric,
+    SemanticModel,
+    StreamChannel,
+    StreamDeadLetter,
+    StreamEvent,
+)
 
 __all__ = [
     "Organization",
@@ -188,4 +200,14 @@ __all__ = [
     "DataAccessEvent",
     "ComplianceExportLog",
     "WorkspaceConfig",
+    "AIAgentRun",
+    "SemanticMetric",
+    "SemanticModel",
+    "StreamChannel",
+    "StreamEvent",
+    "StreamDeadLetter",
+    "ApiToken",
+    "RemediationProposal",
+    "DashboardRecommendation",
+    "SegmentationRun",
 ]
