@@ -136,6 +136,20 @@ from app.models.v7_enterprise import (
     SimulationRun,
     ZeroTrustSessionRisk,
 )
+from app.models.v8_enterprise import (
+    DataContract,
+    DataQualitySnapshot,
+    DeveloperIntegration,
+    ModelRiskCard,
+    PrivacyPolicyRule,
+    ProcessEventLog,
+    ProcessModelDefinition,
+    RecoveryRunbookDrill,
+    ResilienceConfig,
+    SensitiveColumnTag,
+    WebhookDeliveryLog,
+    WebhookEndpoint,
+)
 
 __all__ = [
     "Organization",
@@ -254,4 +268,16 @@ __all__ = [
     "ZeroTrustSessionRisk",
     "AIWorkflowBlueprint",
     "OrgDataSharingAgreement",
+    "DataContract",
+    "DataQualitySnapshot",
+    "ProcessEventLog",
+    "ProcessModelDefinition",
+    "SensitiveColumnTag",
+    "PrivacyPolicyRule",
+    "ModelRiskCard",
+    "ResilienceConfig",
+    "RecoveryRunbookDrill",
+    "DeveloperIntegration",
+    "WebhookEndpoint",
+    "WebhookDeliveryLog",
 ]

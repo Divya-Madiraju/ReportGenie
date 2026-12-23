@@ -23,6 +23,7 @@ from app.api.v1 import (
     command_center_v6,
     compliance_v4,
     connector_sdk,
+    contracts_v8,
     copilot_v6,
     dashboards,
     dashboards_v4,
@@ -186,6 +187,7 @@ def create_app() -> FastAPI:
         workflows_v7.router,
         org_intel_v7.router,
         ai_ops_v7.router,
+        contracts_v8.router,
     ):
         application.include_router(router, prefix=prefix)
 
