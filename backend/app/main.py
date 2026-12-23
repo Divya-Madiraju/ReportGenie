@@ -49,6 +49,7 @@ from app.api.v1 import (
     lineage_v3,
     marketplace,
     mlops_v6,
+    model_governance_v8,
     monitoring,
     multimodal_v7,
     nl_query,
@@ -65,6 +66,7 @@ from app.api.v1 import (
     remediation_v5,
     reports,
     research_v7,
+    resilience_v8,
     schedules,
     security_governance,
     semantic_v5,
@@ -194,6 +196,8 @@ def create_app() -> FastAPI:
         dq_observatory_v8.router,
         process_mining_v8.router,
         privacy_v8.router,
+        model_governance_v8.router,
+        resilience_v8.router,
     ):
         application.include_router(router, prefix=prefix)
 
