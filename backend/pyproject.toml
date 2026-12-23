@@ -1,0 +1,14 @@
+[project]
+name = "reportgenie-backend"
+version = "1.0.0"
+description = "ReportGenie Enterprise Automated Reporting, Data Integration, Analytics and BI Platform"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+
+[tool.coverage.run]
+source = ["app"]
+omit = ["app/db/seed_data.py"]
