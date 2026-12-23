@@ -102,6 +102,10 @@ const lazyNamed = <T extends Record<string, any>>(
   });
 
 const PAGES: Record<string, React.LazyExoticComponent<React.ComponentType<any>>> = {
+  exec_cockpit: lazyNamed(() => import('./pages/ExecutiveCockpitPage'), 'ExecutiveCockpitPage'),
+  forecast_studio: lazyNamed(() => import('./pages/ForecastingStudioPage'), 'ForecastingStudioPage'),
+  experiments_v9: lazyNamed(() => import('./pages/ExperimentsPage'), 'ExperimentsPage'),
+  decisions_v9: lazyNamed(() => import('./pages/DecisionsAndOpsPage'), 'DecisionsAndOpsPage'),
   command_center: lazyNamed(() => import('./pages/CommandCenterPage'), 'CommandCenterPage'),
   ai_ops: lazyNamed(() => import('./pages/AIOpsCenterPage'), 'AIOpsCenterPage'),
   dashboard: lazyNamed(() => import('./pages/DashboardHubPage'), 'DashboardHubPage'),
@@ -163,6 +167,10 @@ const PAGES: Record<string, React.LazyExoticComponent<React.ComponentType<any>>>
 
 const NAV = [
   { group: 'Analytics', items: [
+    { id: 'exec_cockpit', label: 'Executive Cockpit', icon: Compass },
+    { id: 'forecast_studio', label: 'Forecasting Studio', icon: BarChart3 },
+    { id: 'experiments_v9', label: 'A/B Experiments', icon: Scale },
+    { id: 'decisions_v9', label: 'Decisions & Opt.', icon: Sigma },
     { id: 'command_center', label: 'Command Center', icon: Command },
     { id: 'ai_ops', label: 'AI Operations Center', icon: Cpu },
     { id: 'dashboard', label: 'BI Dashboards', icon: LayoutDashboard },
