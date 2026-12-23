@@ -102,3 +102,68 @@ def duplicate_template(
     db.commit()
     db.refresh(copy)
     return {"id": copy.id, "name": copy.name}
+
+
+@router.put("/{template_id}")
+def update_template(
+    template_id: int,
+    payload: TemplateCreate,
+    current_user: User = Depends(require_permission("templates:write")),
+    db: Session = Depends(get_db),
+):
+    tpl = db.query(ReportTemplate).filter(ReportTemplate.id == template_id, ReportTemplate.org_id == current_user.org_id).first()
+    if not tpl or tpl.is_prebuilt:
+        raise HTTPException(status_code=404, detail="Editable organization template not found.")
+    tpl.name = payload.name
+    tpl.category = payload.category
+    tpl.industry = payload.industry
+    tpl.description = payload.description
+    tpl.is_shared = payload.is_shared
+    tpl.definition_json = payload.definition
+    tpl.version += 1
+    db.commit()
+    return {"id": tpl.id, "name": tpl.name, "version": tpl.version}
+
+
+@router.get("/{template_id}/export")
+def export_template(
+    template_id: int,
+    current_user: User = Depends(require_permission("templates:read")),
+    db: Session = Depends(get_db),
+):
+    tpl = db.get(ReportTemplate, template_id)
+    if not tpl or (not tpl.is_prebuilt and tpl.org_id != current_user.org_id):
+        raise HTTPException(status_code=404, detail="Template not found.")
+    return {
+        "schema_version": "1.0",
+        "name": tpl.name,
+        "category": tpl.category,
+        "industry": tpl.industry,
+        "description": tpl.description,
+        "version": tpl.version,
+        "definition": tpl.definition_json,
+    }
+
+
+@router.post("/import", status_code=status.HTTP_201_CREATED)
+def import_template(
+    payload: TemplateCreate,
+    current_user: User = Depends(require_permission("templates:write")),
+    db: Session = Depends(get_db),
+):
+    tpl = ReportTemplate(
+        org_id=current_user.org_id,
+        name=payload.name,
+        category=payload.category,
+        industry=payload.industry,
+        description=payload.description,
+        version=1,
+        is_prebuilt=False,
+        is_shared=payload.is_shared,
+        definition_json=payload.definition,
+        created_by=current_user.id,
+    )
+    db.add(tpl)
+    db.commit()
+    db.refresh(tpl)
+    return {"id": tpl.id, "name": tpl.name, "version": tpl.version, "imported": True}
