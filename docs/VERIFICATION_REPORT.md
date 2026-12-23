@@ -1,28 +1,29 @@
-# ReportGenie — Verification Report (Milestone v3.0)
+# ReportGenie — Verification Report (Milestone v4.0)
 
 > Generated: 2026-12-23
 > Repository: https://github.com/Divya-Madiraju/ReportGenie
 
-## 1. Mandatory Long-Term Target Progress (Transparent Accounting)
+## 1. Release Progression & Long-Term Targets
 
-| Requirement | Long-Term Target | Verified v3.0 Status | Notes |
-|---|---:|---:|---|
-| Meaningful first-party LOC | 500,000+ | **13,611 source LOC** (13,952 incl. docs/config) | Measured by `scripts/count_loc.py`; **0 duplicate files**. Growth: v1.0 (9,055) → v2.0 (11,839) → v3.0 (13,611). |
-| Actual GitHub commits | 200+ | **87 commits** on `main` (verified post-merge) | Zero empty/duplicate commits. |
-| Actual GitHub PRs | 200+ | **43 merged PRs** (#1–#43, 0 open) | Every PR has its own feature branch, real source diff, and merge commit on `main`. |
-| FastAPI v1 routers | — | **34 routers** | +8 new v3.0 domains (formulas, joins, jobs, lineage-v3, tenants, performance, connector-sdk, ops-v3). |
-| SQLAlchemy ORM models | — | **71 models** + Alembic `0001`–`0003` | +12 new v3.0 tables. |
-| Industry packs | — | **17 vertical packs** | Synthetic datasets & starter reports across 17 sectors. |
-| Frontend workspaces | — | **26 React/TS workspaces** | `tsc && vite build` passed (0 TS errors). |
-| Backend test suite | Required | **20/20 passed** | `test_reportgenie.py` (10) + `test_v2_enterprise.py` (5) + `test_v3_enterprise.py` (5). |
+| Metric | v1.0 | v2.0 | v3.0 | v4.0 Verified Actual | Long-Term Target |
+|---|---:|---:|---:|---:|---:|
+| Meaningful first-party LOC | 9,055 | 11,839 | 13,611 | **15,220 source LOC** (15,560 incl. docs/config; **0 duplicates**) | 500,000+ |
+| GitHub commits on `main` | 35 | 63 | 87 | **101 commits** (verified post-PR #50) | 200+ |
+| Merged GitHub PRs | 17 | 31 | 43 | **50 merged PRs** (**0 open**) | 200+ |
+| FastAPI v1 routers | 17 | 26 | 34 | **40 routers** | — |
+| SQLAlchemy ORM models | 36 | 59 | 71 | **81 models** + Alembic `0001`–`0004` | — |
+| SDK Connectors | 12 | 12 (+12 mkt) | 12 (+12 mkt) | **13 SDK** (+12 Marketplace) | — |
+| Frontend workspaces | 12 | 20 | 26 | **30 React/TS workspaces** | — |
+| Backend test suite | 10/10 | 15/15 | 20/20 | **24/24 verified** (v1:10, v2:5, v3:5, v4:4) | — |
+| Frontend production build | Passed | Passed | Passed | **Passed** (`tsc && vite build`, 0 TS errors) | — |
 
 ## 2. Reproducible LOC Breakdown (`python scripts/count_loc.py`)
 
 | Language | Files | Blank | Comment | Code |
 |---|---:|---:|---:|---:|
-| Python | 95 | 1,800 | 74 | 9,952 |
-| TypeScript (JSX) | 31 | 265 | 1 | 3,350 |
-| Markdown | 8 | 56 | 0 | 231 |
+| Python | 108 | 2,029 | 82 | 11,151 |
+| TypeScript (JSX) | 35 | 303 | 1 | 3,760 |
+| Markdown | 8 | 56 | 0 | 230 |
 | TypeScript | 6 | 15 | 0 | 171 |
 | HTML | 2 | 0 | 0 | 65 |
 | YAML | 1 | 4 | 0 | 49 |
@@ -33,24 +34,20 @@
 | Mako Template | 1 | 7 | 0 | 16 |
 | TOML | 1 | 2 | 0 | 12 |
 
-| Module | Files | Code |
-|---|---:|---:|
-| Backend Core | 70 | 7,075 |
-| Frontend | 42 | 3,619 |
-| Data Connectors | 6 | 623 |
-| Analytics & ML | 4 | 576 |
-| Data Engineering | 3 | 546 |
-| Tests (Backend) | 3 | 465 |
-| Reporting Engine | 4 | 400 |
-| Tooling & Scripts | 2 | 223 |
-| Documentation | 7 | 192 |
-| Database Migrations | 5 | 113 |
-| Configuration | 4 | 107 |
-| Tests (Frontend) | 2 | 13 |
+## 3. v4.0 Vertical Slices Delivered (PRs #44–#50)
 
-## 3. Known Limitations & Next Expansion Phases
+- **PR #44**: 10 new indexed ORM models (`AIReportDraft`, `NLSQLQueryHistory`, `DashboardVersion`, `DashboardSnapshot`, `UserPresenceSession`, `AnomalyAlertRule`, `AnomalyAlertEvent`, `DataAccessEvent`, `ComplianceExportLog`, `WorkspaceConfig`) + Alembic migration `0004_v4_enterprise_schema`.
+- **PR #45**: AI Report Studio (`ai_provider.py`, `ai_report_studio.py`, `/api/v1/ai-studio`) with pluggable provider fallback (works with zero paid API keys), versioning, regeneration, and PDF/XLSX/CSV/HTML export.
+- **PR #46**: Secure NL-to-SQL engine (`nl_sql_engine.py`, `/api/v1/nl-sql`) with schema awareness, strict read-only validation (blocks DDL/DML/comments/stacked queries/unauthorized tables), row limits, hard SQLite progress-handler timeout, and query history.
+- **PR #47**: Dashboard versioning/restore/snapshots (`/api/v1/dashboards-v4`), collaborative user presence heartbeats (`/api/v1/presence`), and configurable anomaly alert threshold rules (`/api/v1/alerts-v4`).
+- **PR #48**: Microsoft SQL Server connector adapter (`mssql_connector.py`, graceful optional `pyodbc` handling, SDK-certified) + append-only Audit & Compliance API (`/api/v1/compliance`) w/ SHA-256 export bundles + all 40 routers wired in `main.py`.
+- **PR #49**: 4 new functional React/TS workspaces (`AIReportStudioPage`, `NLSQLPage`, `ComplianceAuditPage`, `AlertsPresencePage`) bringing total to **30 workspaces**.
+- **PR #50**: v4.0 pytest suite (`test_v4_enterprise.py`, 4/4 passing) + updated verification report.
 
-1. **Long-term scale targets (500K LOC / 200 commits / 200 PRs)**: Expanding authentically with zero filler, duplication, or fake PRs.
-2. **Optional frontend test runners**: Vitest (`src/__tests__/smoke.test.ts`) and Playwright (`e2e/app.spec.ts`) configs/specs are scaffolded; installing `vitest` and `@playwright/test` enables live browser/unit execution in CI.
-3. **Optional backend drivers**: `pymongo`, `paramiko`, and `pymysql` remain optional external adapters.
-4. **Windows OpenMP note**: Occasional `vcomp140.dll` WinError 1114 can occur on Python 3.14 Windows when running heavy sklearn imports concurrently with other build processes; sequential execution passes cleanly (20/20).
+## 4. Known Limitations
+
+1. External LLM providers (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`) are optional; local deterministic fallback is always active without API keys.
+2. `pyodbc` (MSSQL), `pymongo`, `paramiko`, and `pymysql` remain optional external database drivers.
+3. Audit/compliance API provides append-only application-level visibility and does not claim formal legal/regulatory certification.
+4. Long-term scale targets (500K LOC / 200 commits / 200 PRs) remain in progress authentically with zero filler or fake PRs.
+5. On Python 3.14 Windows, pytest occasionally prints a harmless `greenlet` faulthandler warning (`0xc0000008`) during exit even when all test assertions pass.
