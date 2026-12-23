@@ -74,6 +74,20 @@ from app.models.v2_enterprise import (
     WarehouseLoadLog,
     WarehouseSchema,
 )
+from app.models.v3_enterprise import (
+    BackgroundJob,
+    BackupRecord,
+    CollaborationActivity,
+    ConnectorCertification,
+    JobWorkerHeartbeat,
+    LineageSnapshot,
+    PerformanceBenchmark,
+    ReportDraftLock,
+    SavedFormula,
+    SavedJoinConfig,
+    TenantQuota,
+    TenantSubscription,
+)
 
 __all__ = [
     "Organization",
@@ -140,4 +154,16 @@ __all__ = [
     "AccessReviewRequest",
     "MarketplaceConnector",
     "MetricEvent",
+    "SavedFormula",
+    "SavedJoinConfig",
+    "BackgroundJob",
+    "JobWorkerHeartbeat",
+    "LineageSnapshot",
+    "TenantQuota",
+    "TenantSubscription",
+    "PerformanceBenchmark",
+    "ConnectorCertification",
+    "BackupRecord",
+    "ReportDraftLock",
+    "CollaborationActivity",
 ]
