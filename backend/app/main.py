@@ -31,6 +31,7 @@ from app.api.v1 import (
     datasets,
     datasources,
     documents_v6,
+    dq_observatory_v8,
     etl,
     federated_v6,
     financial_v6,
@@ -58,6 +59,7 @@ from app.api.v1 import (
     pipelines,
     predictive_v5,
     presence_v4,
+    process_mining_v8,
     quality,
     remediation_v5,
     reports,
@@ -188,6 +190,8 @@ def create_app() -> FastAPI:
         org_intel_v7.router,
         ai_ops_v7.router,
         contracts_v8.router,
+        dq_observatory_v8.router,
+        process_mining_v8.router,
     ):
         application.include_router(router, prefix=prefix)
 
