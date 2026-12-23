@@ -7,13 +7,16 @@ recommendations in one role-aware executive overview.
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.api.v1.deps import require_permission
 from app.db.session import get_db
 from app.models import (
     BusinessExperiment,
+    DataContract,
+    DataQualitySnapshot,
+    Dataset,
     DecisionScenario,
     ForecastBacktestRun,
     IncidentRecord,
@@ -75,4 +78,27 @@ def cockpit_overview(
             for f in forecasts[:5]
         ],
         "recommendations": recommendations,
+    }
+
+
+@router.get("/trace/{dataset_id}")
+def cross_workspace_trace(
+    dataset_id: int,
+    current_user: User = Depends(require_permission("analytics:read")),
+    db: Session = Depends(get_db),
+):
+    oid = current_user.org_id
+    ds = db.query(Dataset).filter(Dataset.id == dataset_id, Dataset.org_id == oid).first()
+    if not ds:
+        raise HTTPException(status_code=404, detail="Dataset not found.")
+    contracts = db.query(DataContract).filter(DataContract.org_id == oid, DataContract.dataset_id == ds.id).order_by(DataContract.version.desc()).all()
+    dq_snaps = db.query(DataQualitySnapshot).filter(DataQualitySnapshot.org_id == oid, DataQualitySnapshot.dataset_id == ds.id).order_by(DataQualitySnapshot.id.desc()).limit(5).all()
+    forecasts = db.query(ForecastBacktestRun).filter(ForecastBacktestRun.org_id == oid, ForecastBacktestRun.dataset_id == ds.id).order_by(ForecastBacktestRun.id.desc()).limit(5).all()
+    scenarios = db.query(DecisionScenario).filter(DecisionScenario.org_id == oid, DecisionScenario.dataset_id == ds.id).order_by(DecisionScenario.id.desc()).limit(5).all()
+    return {
+        "dataset": {"id": ds.id, "name": ds.name, "row_count": ds.row_count, "quality_score": ds.quality_score, "version": ds.current_version},
+        "contracts": [{"id": c.id, "name": c.name, "version": c.version, "status": c.status, "has_breaking_change": c.has_breaking_change} for c in contracts],
+        "quality_snapshots": [{"id": q.id, "overall_score": q.overall_score, "anomaly_detected": q.anomaly_detected} for q in dq_snaps],
+        "forecasts": [{"id": f.id, "metric_col": f.metric_col, "method": f.method, "rmse": f.rmse} for f in forecasts],
+        "decision_scenarios": [{"id": sc.id, "title": sc.title, "recommended_option": sc.recommended_option} for sc in scenarios],
     }
