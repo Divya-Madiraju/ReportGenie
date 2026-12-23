@@ -77,3 +77,48 @@ def list_snapshots(current_user: User = Depends(require_permission("analytics:re
         {"id": s.id, "name": s.name, "total_revenue": s.total_revenue, "total_expense": s.total_expense, "net_profit": s.net_profit, "margin_pct": s.margin_pct, "created_at": s.created_at}
         for s in rows
     ]
+
+
+class RevenueIntelIn(BaseModel):
+    dataset_id: int
+    revenue_col: str = "revenue"
+    segment_col: str = "department"
+
+
+@router.post("/revenue-intelligence")
+def revenue_intelligence(payload: RevenueIntelIn, current_user: User = Depends(require_permission("analytics:read")), db: Session = Depends(get_db)):
+    ds = db.query(Dataset).filter(Dataset.id == payload.dataset_id, Dataset.org_id == current_user.org_id).first()
+    if not ds:
+        raise HTTPException(status_code=404, detail="Dataset not found.")
+    records = load_dataset_records(db, ds)
+    if not records:
+        raise HTTPException(status_code=400, detail="Dataset has no records.")
+    df = pd.DataFrame(records)
+    if payload.revenue_col not in df.columns:
+        raise HTTPException(status_code=400, detail=f"Column '{payload.revenue_col}' not found.")
+    rev = pd.to_numeric(df[payload.revenue_col], errors="coerce").dropna()
+    half = max(1, len(rev) // 2)
+    first_sum = float(rev.iloc[:half].sum())
+    second_sum = float(rev.iloc[half:].sum())
+    growth_pct = round(((second_sum - first_sum) / abs(first_sum)) * 100.0, 2) if first_sum else 0.0
+
+    hhi = 0.0
+    top_share_pct = 0.0
+    segments = []
+    total_rev = float(rev.sum())
+    if payload.segment_col in df.columns and total_rev > 0:
+        grp = df.groupby(payload.segment_col)[payload.revenue_col].apply(lambda x: pd.to_numeric(x, errors="coerce").sum()).sort_values(ascending=False)
+        for name, val in grp.items():
+            share = float(val) / total_rev
+            hhi += (share * 100.0) ** 2
+            segments.append({"segment": str(name), "revenue": round(float(val), 2), "share_pct": round(share * 100.0, 2)})
+        top_share_pct = segments[0]["share_pct"] if segments else 0.0
+
+    return {
+        "dataset_id": ds.id,
+        "total_revenue": round(total_rev, 2),
+        "period_growth_pct": growth_pct,
+        "hhi_concentration": round(hhi, 2),
+        "top_segment_share_pct": top_share_pct,
+        "segments": segments[:15],
+    }
