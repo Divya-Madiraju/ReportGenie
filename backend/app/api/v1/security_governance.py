@@ -66,6 +66,9 @@ def list_rls(current_user: User = Depends(require_permission("governance:read"))
 
 @router.post("/rls", status_code=status.HTTP_201_CREATED)
 def create_rls(payload: RLSIn, current_user: User = Depends(require_permission("governance:manage")), db: Session = Depends(get_db)):
+    ds = db.query(Dataset).filter(Dataset.id == payload.dataset_id, Dataset.org_id == current_user.org_id).first()
+    if not ds:
+        raise HTTPException(status_code=404, detail="Dataset not found in your organization.")
     p = RowLevelPolicy(org_id=current_user.org_id, **payload.model_dump())
     db.add(p)
     db.commit()
@@ -82,6 +85,9 @@ def list_col_perms(current_user: User = Depends(require_permission("governance:r
 
 @router.post("/columns", status_code=status.HTTP_201_CREATED)
 def create_col_perm(payload: ColumnPermIn, current_user: User = Depends(require_permission("governance:manage")), db: Session = Depends(get_db)):
+    ds = db.query(Dataset).filter(Dataset.id == payload.dataset_id, Dataset.org_id == current_user.org_id).first()
+    if not ds:
+        raise HTTPException(status_code=404, detail="Dataset not found in your organization.")
     c = ColumnPermission(org_id=current_user.org_id, **payload.model_dump())
     db.add(c)
     db.commit()
